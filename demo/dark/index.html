@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>暗黑像素 DEMO</title>
+<style>body{margin:0;background:#111;color:#ccc;font:14px sans-serif;text-align:center}
+canvas{width:100%;max-width:1066px;image-rendering:pixelated;background:#000;display:block;margin:0 auto}
+button{margin:3px;padding:8px 12px;background:#333;color:#eee;border:1px solid #666;border-radius:4px}button.on{background:#a33}
+</style>
+<canvas id=c width=533 height=300></canvas>
+<div id=ui></div>
+<div>方向键/拖动屏幕移动 · 空格 翻滚(12帧版)/攻击(10帧版) · 点按钮切换角色</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+const img=s=>{const i=new Image();i.src=s;return i},far=img('far.png'),gnd=img('gnd.png'),mid=img('mid.png');
+const load=(p,n)=>[...Array(n)].map((_,i)=>img(p+i+'.png'));
+const SETS={h:{n:'棍·10帧',f:load('h',10),t:10},b:{n:'B 12帧',f:load('b',12),t:12},c:{n:'C 12帧',f:load('c',12),t:12},d:{n:'D Q版',f:load('d',12),t:12},f:{n:'F 12帧',f:load('f',12),t:12}};
+const EN=load('e',10);let cur='b';
+Object.keys(SETS).forEach(k=>{const b=document.createElement('button');b.textContent=SETS[k].n;b.onclick=()=>{cur=k;[...ui.children].forEach(e=>e.classList.remove('on'));b.classList.add('on')};if(k==cur)b.className='on';ui.appendChild(b)});
+const keys={};onkeydown=e=>{keys[e.code]=1;if(e.code=='Space'){act();e.preventDefault()}};onkeyup=e=>keys[e.code]=0;
+let px=300,py=235,face=1,st='idle',stT=0,cam=0,t=0,tx=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*533+cam});
+cv.addEventListener('pointerup',()=>{if(tx!==null&&st=='idle'&&Math.abs(tx-px)<30)act();tx=null});
+function act(){if(st!='idle'&&st!='walk')return;st=SETS[cur].t==12?'roll':'atk';stT=0}
+const rain=[...Array(90)].map(_=>({x:Math.random()*533,y:Math.random()*300,v:6+Math.random()*4}));
+const en=[{x:520,y:240,dir:-1,hp:1,st:'walk',t:0},{x:900,y:255,dir:-1,hp:1,st:'walk',t:0}];
+function frame(set,s,T){const a=set.t==12;
+ if(s=='idle')return 0;if(s=='walk')return a?1+((T/8|0)%3):1+((T/8|0)%2);
+ if(s=='roll')return a?[8,9,10,11,8,9,10,11][Math.min(7,T/3|0)]:0;
+ if(s=='atk')return [3,3,4,4,5,5][Math.min(5,T/4|0)];return 0}
+function loop(){t++;const S=SETS[cur];let mv=0;
+ if(st=='idle'||st=='walk'){if(keys.ArrowLeft)mv=-1;if(keys.ArrowRight)mv=1;if(keys.ArrowUp)py=Math.max(190,py-1.2);if(keys.ArrowDown)py=Math.min(285,py+1.2);
+  if(tx!==null){if(Math.abs(tx-px)>6)mv=tx>px?1:-1}
+  if(mv){px+=mv*1.6;face=mv;st='walk'}else st='idle'}
+ else{stT++;if(st=='roll'){px+=face*3.2;if(stT>24)st='idle'}if(st=='atk'&&stT>24)st='idle'}
+ px=Math.max(20,Math.min(3580,px));cam+=(px-266-cam)*.08;cam=Math.max(0,Math.min(3600-533,cam));
+ x.clearRect(0,0,533,300);x.fillStyle='#1a1d1a';x.fillRect(0,0,533,300);
+ const tile=(im,sc,par,y)=>{const w=im.width*sc,o=-((cam*par)%w);for(let i=o;i<533;i+=w)x.drawImage(im,i,y,w,im.height*sc)};
+ if(far.complete)tile(far,.577,.3,0);
+ if(mid.complete)tile(mid,.61,.6,165-619*.24+40);
+ if(gnd.complete)tile(gnd,.62*1.0,1,168);
+ // enemies
+ for(const e of en){e.t++;if(Math.abs(e.x-px)>26){e.x+=(px<e.x?-1:1)*.5;e.dir=px<e.x?-1:1;e.st='walk'}else e.st='idle';
+  const f=EN[e.st=='walk'?1+((e.t/9|0)%2):0];if(f.complete)drw(f,e.x,e.y,e.dir)}
+ const f=S.f[frame(S,st,stT||t)];if(f.complete)drw(f,px,py,face);
+ x.fillStyle='rgba(180,200,220,.35)';for(const r of rain){r.y+=r.v;r.x-=1.5;if(r.y>300){r.y=-10;r.x=Math.random()*560}x.fillRect(r.x,r.y,1,5)}
+ x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,533,300);
+ requestAnimationFrame(loop)}
+function drw(im,wx,wy,d){const sx=wx-cam,sy=wy;x.save();x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(sx,sy,14,4,0,0,7);x.fill();
+ x.translate(sx,sy);x.scale(d,1);x.drawImage(im,-im.width/2,-im.height);x.restore()}
+loop();
+</script>
