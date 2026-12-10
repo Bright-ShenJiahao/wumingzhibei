@@ -1256,7 +1256,12 @@ if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 fit();
 // 手机：禁止双击放大、双指缩放、页面拖动
 ['gesturestart', 'gesturechange', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
-document.addEventListener('touchmove', e => { if (e.target && e.target.closest && e.target.closest('#xResult article')) return; e.preventDefault(); }, { passive: false });   // 结算卷轴里允许手指上下滑
+{ // 手机：全局禁了 touchmove，所以商店/熟练度/锦囊册/整备等弹窗里的长列表拖不动——找到手指下最近的可滚动容器，手动按拖动距离滚动
+  let sEl = null, sy = 0, st = 0;
+  const scrollable = el => { for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 2) return el; } return null; };
+  document.addEventListener('touchstart', e => { sEl = scrollable(e.target); if (sEl) { sy = e.touches[0].clientY; st = sEl.scrollTop; } }, { passive: true, capture: true });
+  document.addEventListener('touchmove', e => { if (e.target && e.target.closest && e.target.closest('#xResult article')) return; if (sEl) sEl.scrollTop = st + (sy - e.touches[0].clientY); e.preventDefault(); }, { passive: false });
+}
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouchEnd < 350) e.preventDefault(); lastTouchEnd = n; }, { passive: false });
 let last = performance.now();
