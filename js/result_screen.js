@@ -238,6 +238,7 @@ function resultAct(act) {
         else if (act === 'home') { if (window.TITLE) TITLE.show(); }
         else if (act === 'next') {
           if (window.CHAPTER2 && !CHAPTER2.canEnter()) toast('第二章「黄巾决战」尚未开放');
+          else if (window.CHAPTER2 && window.TITLE) TITLE.openPreparation({ chapter: 2, view: 'campaign' });   // 修：原来只弹「下一关还在做」→ 去整备页并选好第二章（刚拿到的长戟可以先装上）
           else toast('下一关还在做，敬请期待');
         }
         else if (act === 'prep') { if (window.TITLE) TITLE.openPreparation({ chapter: 2, view: 'campaign' }); }

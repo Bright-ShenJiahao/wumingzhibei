@@ -73,7 +73,7 @@ body.wzb-pro #help{display:none}
 @media (pointer:fine){#bWeapon{position:fixed;right:calc(23px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:14px;z-index:7}}   /* 用户定：电脑上换武也放回右边（和手机同一位置），不进顶部那一行 */
 body.wzb-result #joy,body.wzb-result #bA,body.wzb-result #bR,body.wzb-result #bWeapon,body.wzb-result #bSkill,body.wzb-result #bCatapult{display:none!important}
 @media (pointer:coarse){#bSkill{width:60px!important;height:60px!important;border-radius:50%!important;padding:4px!important;font-size:11px!important;line-height:1.2;white-space:pre-line;right:calc(20px + env(safe-area-inset-right))!important}}   /* 技能按钮：和换武/翻滚一样的圆钮 */
-</style><link rel="preload" href="pack/fonts/result.woff2?v=b93e9b6751" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=b93e9b6751)format("woff2");font-display:swap}</style></head><body>
+</style><link rel="preload" href="pack/fonts/result.woff2?v=46a4ff3bf2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=46a4ff3bf2)format("woff2");font-display:swap}</style></head><body>
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1a1020;color:#f1d59a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px system-ui,sans-serif;text-align:center;padding:24px">
 <strong id="bootText">正在加载…</strong><button id="bootRefresh" hidden onclick="location.reload()" style="font:16px system-ui,sans-serif;padding:12px;color:#ffe0a0;background:#583b28;border:1px solid #ba9158;border-radius:6px">网络较慢，点此刷新</button><small id="bootError" style="overflow-wrap:anywhere;max-width:90vw"></small></div>
 <script>
@@ -87,7 +87,7 @@ if(location.protocol==='https:'&&!/[?&]debug(?:=|&|$)/.test(location.search)&&'s
 })();
 // 自动更新：打开游戏、或从后台切回来时，查一下线上有没有新版本；有就在标题/整备页自动刷新（战斗中不打扰）
 (function(){
-var BUILD='cba7744d60b7',busy=false;
+var BUILD='ce7775f87e70',busy=false;
 if(location.protocol!=='https:'||/[?&]debug(?:=|&|$)/.test(location.search))return;
 function check(){
   if(busy)return;
@@ -6860,6 +6860,7 @@ function resultAct(act) {
         else if (act === 'home') { if (window.TITLE) TITLE.show(); }
         else if (act === 'next') {
           if (window.CHAPTER2 && !CHAPTER2.canEnter()) toast('第二章「黄巾决战」尚未开放');
+          else if (window.CHAPTER2 && window.TITLE) TITLE.openPreparation({ chapter: 2, view: 'campaign' });   // 修：原来只弹「下一关还在做」→ 去整备页并选好第二章（刚拿到的长戟可以先装上）
           else toast('下一关还在做，敬请期待');
         }
         else if (act === 'prep') { if (window.TITLE) TITLE.openPreparation({ chapter: 2, view: 'campaign' }); }
