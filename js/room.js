@@ -182,7 +182,7 @@
         if (window.SFX) SFX.play('pickup', 0);
         S.li = -1; S.lineT = 0;
         S.msg = '您获得了' + (PICK_NAME[it.k] || NAME[it.k]); S.msgT = 3;
-        if (S.took >= 3) { S.msg = '三把武器都拿到了：电脑按 1 / 2 / 3 换武器，手机点右上角的武器图标换'; S.msgT = 5.5; }
+        if (S.took >= 3) { S.msg = '三把武器都拿到了：电脑按 1 / 2 / 3 换武器，手机点上方的武器图标，或右边的「换武」'; S.msgT = 5.5; }
       }
     }
 

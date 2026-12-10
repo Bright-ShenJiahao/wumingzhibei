@@ -22,7 +22,7 @@
     .pause-confirm-actions{display:flex;gap:10px;justify-content:center}
     .pause-confirm-actions .pause-action{flex:1;min-height:48px}
     @media(pointer:coarse){#bPause{width:46px;height:46px;min-width:46px}}
-    @media(max-height:430px){.pause-paper{padding:26px 30px 14px;max-height:96dvh}.pause-paper h2{margin:6px 0 8px;font-size:24px}.pause-actions{grid-template-columns:1fr 1fr;gap:6px}.pause-action{min-height:44px;padding:5px 9px;font-size:15px}.pause-volume{margin-top:7px}.pause-volume button{min-height:40px}}
+    @media(max-height:540px){.pause-paper{padding:26px 13% 16px;max-height:96dvh;width:min(460px,94vw)}.pause-paper h2{margin:6px 0 8px;font-size:24px}.pause-actions{grid-template-columns:1fr 1fr;gap:6px}.pause-action{min-height:44px;padding:5px 9px;font-size:15px}.pause-volume{margin-top:7px}.pause-volume button{min-height:40px}}
   `;
   document.head.appendChild(style);
 
