@@ -64,9 +64,13 @@ body.wzb-pro #help{display:none}
 }
 #rot small{display:block;margin-top:10px;font-size:14px;font-weight:600;color:#c9b691;line-height:1.6}
 #top b{display:none}   /* 战斗中不再显示标题文字 */
-#wp{flex-wrap:wrap;justify-content:flex-end;top:calc(6px + env(safe-area-inset-top) + var(--hud-top,0px))}   /* 武器格一行，声音/暂停换到下一行靠右；B站 App 里 --hud-top 让开右上角胶囊 */
-#wp .wpbrk{flex-basis:100%;height:0}
-#bMute,#bPause{height:34px!important;min-width:34px!important;width:auto!important}
+/* 用户定：右上角留给 B站 的分享/关闭胶囊，什么都不放 → 武器格缩小、放到顶部正中（计时牌上面），声音/暂停跟在同一行 */
+#wp{left:0!important;right:0!important;margin:0 auto;width:max-content;top:calc(4px + env(safe-area-inset-top))!important;gap:4px!important;flex-wrap:nowrap}
+#wp .wpbrk{display:none}
+#wp button[data-w]{width:36px!important;height:36px!important;min-width:36px!important;padding:3px!important}
+#wp button[data-w] img{width:28px!important;height:28px!important}
+#bMute,#bPause{height:36px!important;min-width:36px!important;width:36px!important;padding:0!important}
+@media (pointer:fine){#bWeapon{width:44px;height:36px;border-radius:8px;font-size:12px}}
 body.wzb-result #joy,body.wzb-result #bA,body.wzb-result #bR,body.wzb-result #bWeapon,body.wzb-result #bSkill,body.wzb-result #bCatapult{display:none!important}
 @media (pointer:coarse){#bSkill{width:60px!important;height:60px!important;border-radius:50%!important;padding:4px!important;font-size:11px!important;line-height:1.2;white-space:pre-line;right:calc(20px + env(safe-area-inset-right))!important}}   /* 技能按钮：和换武/翻滚一样的圆钮 */
 </style>__FONT_FACE__</head><body>

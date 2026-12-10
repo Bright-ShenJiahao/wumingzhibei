@@ -428,9 +428,8 @@
       z = zs.find(o => o.T && o.T.chapterBoss && !o.dead && o.st !== 'gone'); if (!z) return; label = z.T.name;
     }
     const hpR = z ? Math.max(0, z.hp / z.T.hp) : 1;
-    const wp = document.getElementById('wp'), wr = wp && wp.getBoundingClientRect();
-    const right = wr && wr.width ? wr.left - 10 : HW;
-    const w = Math.max(140, Math.min(420, HW * .6, 2 * (right - HW / 2))), x = (HW - w) / 2, y = 44;
+    // 顶部正中：武器格 → 计时牌 → Boss 血条（右上角留给 B站 胶囊）
+    const w = Math.max(140, Math.min(420, HW * .6)), x = (HW - w) / 2, y = 80;
     ctx.fillStyle = 'rgba(20,14,30,.8)'; ctx.fillRect(x - 3, y - 3, w + 6, 16);
     ctx.fillStyle = guard ? '#8a8578' : hpR <= .25 ? '#ff3b1f' : z && z.rage ? '#c0392b' : '#d8a21c';
     ctx.fillRect(x, y, w * hpR, 10);

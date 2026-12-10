@@ -64,12 +64,16 @@ body.wzb-pro #help{display:none}
 }
 #rot small{display:block;margin-top:10px;font-size:14px;font-weight:600;color:#c9b691;line-height:1.6}
 #top b{display:none}   /* 战斗中不再显示标题文字 */
-#wp{flex-wrap:wrap;justify-content:flex-end;top:calc(6px + env(safe-area-inset-top) + var(--hud-top,0px))}   /* 武器格一行，声音/暂停换到下一行靠右；B站 App 里 --hud-top 让开右上角胶囊 */
-#wp .wpbrk{flex-basis:100%;height:0}
-#bMute,#bPause{height:34px!important;min-width:34px!important;width:auto!important}
+/* 用户定：右上角留给 B站 的分享/关闭胶囊，什么都不放 → 武器格缩小、放到顶部正中（计时牌上面），声音/暂停跟在同一行 */
+#wp{left:0!important;right:0!important;margin:0 auto;width:max-content;top:calc(4px + env(safe-area-inset-top))!important;gap:4px!important;flex-wrap:nowrap}
+#wp .wpbrk{display:none}
+#wp button[data-w]{width:36px!important;height:36px!important;min-width:36px!important;padding:3px!important}
+#wp button[data-w] img{width:28px!important;height:28px!important}
+#bMute,#bPause{height:36px!important;min-width:36px!important;width:36px!important;padding:0!important}
+@media (pointer:fine){#bWeapon{width:44px;height:36px;border-radius:8px;font-size:12px}}
 body.wzb-result #joy,body.wzb-result #bA,body.wzb-result #bR,body.wzb-result #bWeapon,body.wzb-result #bSkill,body.wzb-result #bCatapult{display:none!important}
 @media (pointer:coarse){#bSkill{width:60px!important;height:60px!important;border-radius:50%!important;padding:4px!important;font-size:11px!important;line-height:1.2;white-space:pre-line;right:calc(20px + env(safe-area-inset-right))!important}}   /* 技能按钮：和换武/翻滚一样的圆钮 */
-</style><link rel="preload" href="pack/fonts/result.woff2?v=3e3ab995eb" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=3e3ab995eb)format("woff2");font-display:swap}</style></head><body>
+</style><link rel="preload" href="pack/fonts/result.woff2?v=a7f46760da" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=a7f46760da)format("woff2");font-display:swap}</style></head><body>
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1a1020;color:#f1d59a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px system-ui,sans-serif;text-align:center;padding:24px">
 <strong id="bootText">正在加载…</strong><button id="bootRefresh" hidden onclick="location.reload()" style="font:16px system-ui,sans-serif;padding:12px;color:#ffe0a0;background:#583b28;border:1px solid #ba9158;border-radius:6px">网络较慢，点此刷新</button><small id="bootError" style="overflow-wrap:anywhere;max-width:90vw"></small></div>
 <script>
@@ -83,7 +87,7 @@ if(location.protocol==='https:'&&!/[?&]debug(?:=|&|$)/.test(location.search)&&'s
 })();
 // 自动更新：打开游戏、或从后台切回来时，查一下线上有没有新版本；有就在标题/整备页自动刷新（战斗中不打扰）
 (function(){
-var BUILD='45bc00959fed',busy=false;
+var BUILD='58c5c0ccd25f',busy=false;
 if(location.protocol!=='https:'||/[?&]debug(?:=|&|$)/.test(location.search))return;
 function check(){
   if(busy)return;
@@ -1672,9 +1676,8 @@ const Boss = (() => {
   function hud(HW) {
     const z = zs.find(o => o.T === T); if (!z || z.dead || z.st === 'gone') return;   // 倒下以后不再挂血条
     // 手机上右上角有武器栏、正中上方有计时牌：血条放在计时牌下面，宽度不伸进武器栏
-    const wp = document.getElementById('wp'), wr = wp && wp.getBoundingClientRect();
-    const right = wr && wr.width ? wr.left - 10 : HW;
-    const w = Math.max(140, Math.min(420, HW * .6, 2 * (right - HW / 2))), x = (HW - w) / 2, y = 44;
+    // 顶部正中：武器格 → 计时牌 → Boss 血条（右上角留给 B站 胶囊）
+    const w = Math.max(140, Math.min(420, HW * .6)), x = (HW - w) / 2, y = 80;
     ctx.fillStyle = 'rgba(20,14,30,.8)'; ctx.fillRect(x - 3, y - 3, w + 6, 16);
     ctx.fillStyle = z.phase === 1 ? '#c0392b' : z.hp <= HP * .25 ? '#ff3b1f' : '#d35400';
     ctx.fillRect(x, y, w * z.hp / HP, 10);
@@ -12243,9 +12246,8 @@ window.XINMO = (() => {
       z = zs.find(o => o.T && o.T.chapterBoss && !o.dead && o.st !== 'gone'); if (!z) return; label = z.T.name;
     }
     const hpR = z ? Math.max(0, z.hp / z.T.hp) : 1;
-    const wp = document.getElementById('wp'), wr = wp && wp.getBoundingClientRect();
-    const right = wr && wr.width ? wr.left - 10 : HW;
-    const w = Math.max(140, Math.min(420, HW * .6, 2 * (right - HW / 2))), x = (HW - w) / 2, y = 44;
+    // 顶部正中：武器格 → 计时牌 → Boss 血条（右上角留给 B站 胶囊）
+    const w = Math.max(140, Math.min(420, HW * .6)), x = (HW - w) / 2, y = 80;
     ctx.fillStyle = 'rgba(20,14,30,.8)'; ctx.fillRect(x - 3, y - 3, w + 6, 16);
     ctx.fillStyle = guard ? '#8a8578' : hpR <= .25 ? '#ff3b1f' : z && z.rage ? '#c0392b' : '#d8a21c';
     ctx.fillRect(x, y, w * hpR, 10);
@@ -13346,7 +13348,7 @@ function draw() {
     ctx.save();
     ctx.font = 'bold 18px "PingFang SC","Noto Sans CJK SC",sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(tstr).width, bw2 = tw + 30, bx2 = HW / 2 - bw2 / 2, by2 = 8;
+    const tw = ctx.measureText(tstr).width, bw2 = tw + 30, bx2 = HW / 2 - bw2 / 2, by2 = 46;   // 武器格挪到顶部正中，计时牌放在它下面
     ctx.fillStyle = 'rgba(20,14,30,.62)';
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(bx2, by2, bw2, 26, 13); else ctx.rect(bx2, by2, bw2, 26);
@@ -13377,7 +13379,7 @@ function draw() {
   drawCombo(HW);
   if (msgT > 0) {
     const lines = String(msg).split('|'); ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
-    const tw = Math.max(...lines.map(line => ctx.measureText(line).width)), bh = lines.length * 23 + 10, by = 108 - (bh - 32) / 2;
+    const tw = Math.max(...lines.map(line => ctx.measureText(line).width)), bh = lines.length * 23 + 10, by = 126 - (bh - 32) / 2;   // 让开顶部武器格/计时/Boss 血条
     ctx.fillStyle = 'rgba(20,14,30,.78)'; ctx.fillRect(HW / 2 - tw / 2 - 12, by, tw + 24, bh);
     ctx.fillStyle = '#ffd86e'; lines.forEach((line, i) => ctx.fillText(line, HW / 2, by + 22 + i * 23)); ctx.textAlign = 'left';
   }
