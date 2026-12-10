@@ -255,6 +255,7 @@
         font-size:14px; font-weight:700; text-shadow:0 1px 3px #000; cursor:pointer;
       }
       #tNovice input { width:18px; height:18px; accent-color:#ffd86e; }
+      #tName, #tHintOff, #tTip { display: none !important; }
       #tHintOff {
         display:flex; align-items:center; justify-content:flex-start; gap:6px; color:#c9b691;
         font-size:12.5px; font-weight:600; text-shadow:0 1px 3px #000; cursor:pointer;
@@ -491,7 +492,7 @@
     dom.novice.prepend(dom.noviceInput); dom.novice.title = '敌人更强，积分 1.25 倍';
     dom.board = mk('button', 'tBoard', '英雄榜');
     dom.board.addEventListener('click', e => { e.preventDefault(); if (window.BOARD) BOARD.open(); });
-    dom.hintOff = mk('label', 'tHintOff', '关闭提醒');
+    dom.hintOff = mk('label', 'tHintOff', '关闭提醒'); dom.hintOff.hidden = true;   // 用户：关闭提醒整个删除
     dom.hintOffInput = document.createElement('input');
     dom.hintOffInput.type = 'checkbox';
     try { dom.hintOffInput.checked = localStorage.getItem('wzb-hint-off') === '1'; } catch (e) {}
@@ -806,7 +807,7 @@
   let startPending = false;
   async function start() {
     if (S.mode !== 'title' || startPending) return;
-    const n = (dom.name.value || '').trim().slice(0, 8);
+    const n = ((dom.name.value || '').trim() || S.name || '无名小卒').slice(0, 8);   // 名字不再手输：B站包里自动填B站昵称
     if (!n) {
       S.msg = '请输入名字'; S.msgT = 1.6;
       dom.tip.style.opacity = 1;

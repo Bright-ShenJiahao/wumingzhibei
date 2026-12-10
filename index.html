@@ -73,7 +73,7 @@ body.wzb-pro #help{display:none}
 @media (pointer:fine){#bWeapon{position:fixed;right:calc(23px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:14px;z-index:7}}   /* 用户定：电脑上换武也放回右边（和手机同一位置），不进顶部那一行 */
 body.wzb-result #joy,body.wzb-result #bA,body.wzb-result #bR,body.wzb-result #bWeapon,body.wzb-result #bSkill,body.wzb-result #bCatapult{display:none!important}
 @media (pointer:coarse){#bSkill{width:60px!important;height:60px!important;border-radius:50%!important;padding:4px!important;font-size:11px!important;line-height:1.2;white-space:pre-line;right:calc(20px + env(safe-area-inset-right))!important}}   /* 技能按钮：和换武/翻滚一样的圆钮 */
-</style><link rel="preload" href="pack/fonts/result.woff2?v=1a43d0a7c8" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=1a43d0a7c8)format("woff2");font-display:swap}</style></head><body>
+</style><link rel="preload" href="pack/fonts/result.woff2?v=59dbf7fcf0" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=59dbf7fcf0)format("woff2");font-display:swap}</style></head><body>
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1a1020;color:#f1d59a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px system-ui,sans-serif;text-align:center;padding:24px">
 <strong id="bootText">正在加载…</strong><button id="bootRefresh" hidden onclick="location.reload()" style="font:16px system-ui,sans-serif;padding:12px;color:#ffe0a0;background:#583b28;border:1px solid #ba9158;border-radius:6px">网络较慢，点此刷新</button><small id="bootError" style="overflow-wrap:anywhere;max-width:90vw"></small></div>
 <script>
@@ -87,7 +87,7 @@ if(location.protocol==='https:'&&!/[?&]debug(?:=|&|$)/.test(location.search)&&'s
 })();
 // 自动更新：打开游戏、或从后台切回来时，查一下线上有没有新版本；有就在标题/整备页自动刷新（战斗中不打扰）
 (function(){
-var BUILD='8e2cc6f13e07',busy=false;
+var BUILD='2728120aea2e',busy=false;
 if(location.protocol!=='https:'||/[?&]debug(?:=|&|$)/.test(location.search))return;
 function check(){
   if(busy)return;
@@ -5670,7 +5670,8 @@ let blessFx = []; // 方士施法成功的黄圈
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   }
   function inBili() { return !!window.BILI || /BiliApp|bili-universal|bili-inter|Bilibili/i.test(ua()); }   // B站 App 里本来就是沉浸全屏，不需要「加到主屏幕」
-  function off() { if (inBili()) return true; try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function off() { return true;   // 用户：手机全屏提醒整个删除
+    if (inBili()) return true; try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
 
   // 常见 App 的内置浏览器（菜单里没有"添加到主屏幕"，必须先"在浏览器打开"）
   const INAPP = [
@@ -9354,6 +9355,7 @@ function resultKey(e) {
         font-size:14px; font-weight:700; text-shadow:0 1px 3px #000; cursor:pointer;
       }
       #tNovice input { width:18px; height:18px; accent-color:#ffd86e; }
+      #tName, #tHintOff, #tTip { display: none !important; }
       #tHintOff {
         display:flex; align-items:center; justify-content:flex-start; gap:6px; color:#c9b691;
         font-size:12.5px; font-weight:600; text-shadow:0 1px 3px #000; cursor:pointer;
@@ -9590,7 +9592,7 @@ function resultKey(e) {
     dom.novice.prepend(dom.noviceInput); dom.novice.title = '敌人更强，积分 1.25 倍';
     dom.board = mk('button', 'tBoard', '英雄榜');
     dom.board.addEventListener('click', e => { e.preventDefault(); if (window.BOARD) BOARD.open(); });
-    dom.hintOff = mk('label', 'tHintOff', '关闭提醒');
+    dom.hintOff = mk('label', 'tHintOff', '关闭提醒'); dom.hintOff.hidden = true;   // 用户：关闭提醒整个删除
     dom.hintOffInput = document.createElement('input');
     dom.hintOffInput.type = 'checkbox';
     try { dom.hintOffInput.checked = localStorage.getItem('wzb-hint-off') === '1'; } catch (e) {}
@@ -9905,7 +9907,7 @@ function resultKey(e) {
   let startPending = false;
   async function start() {
     if (S.mode !== 'title' || startPending) return;
-    const n = (dom.name.value || '').trim().slice(0, 8);
+    const n = ((dom.name.value || '').trim() || S.name || '无名小卒').slice(0, 8);   // 名字不再手输：B站包里自动填B站昵称
     if (!n) {
       S.msg = '请输入名字'; S.msgT = 1.6;
       dom.tip.style.opacity = 1;

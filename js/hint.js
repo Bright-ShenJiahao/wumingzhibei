@@ -10,7 +10,8 @@
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   }
   function inBili() { return !!window.BILI || /BiliApp|bili-universal|bili-inter|Bilibili/i.test(ua()); }   // B站 App 里本来就是沉浸全屏，不需要「加到主屏幕」
-  function off() { if (inBili()) return true; try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function off() { return true;   // 用户：手机全屏提醒整个删除
+    if (inBili()) return true; try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
 
   // 常见 App 的内置浏览器（菜单里没有"添加到主屏幕"，必须先"在浏览器打开"）
   const INAPP = [
