@@ -877,7 +877,7 @@
     document.body.classList.add('wzb-intro');
     setDomVisible(false);
     const note = dom.chapter.querySelector('#tChapterNote');
-    if (note) note.textContent = `玩家：${S.name || '未命名'}`;
+    if (note) note.textContent = `玩家：${S.name || '无名小卒'}`;
     if (target && typeof target === 'object') { selectedChapter=target.chapter || 1;prepView=target.view==='xiaochang'?'xiaochang':'campaign'; }
     else if (target === 'xiaochang') { prepView='xiaochang'; }
     else { selectedChapter=target===2?2:1;prepView='campaign'; }
@@ -942,7 +942,7 @@
     const trainingCard=dom.chapter.querySelector('#tTrainingCard');
     if(trainingCard){const unlocked=DEBUG||hasCleared(S.name,1),best=window.TITLE&&TITLE.xiaochangProgress?TITLE.xiaochangProgress(1):0;trainingCard.disabled=!unlocked;trainingCard.querySelector('.tTrainingCopy small').textContent=unlocked?'试炼刷武器 · 更易出好装备':'通关第一章后开放';{const tag=dom.chapter.querySelector('#tTrainingProgress');tag.textContent=best?'第'+best+'层':'';tag.hidden=!best;}trainingCard.classList.toggle('selected',prepView==='xiaochang');}
     const chapterNote = dom.chapter.querySelector('#tChapterNote');
-    if (chapterNote) chapterNote.textContent = `玩家：${S.name || '未命名'}`;
+    if (chapterNote) chapterNote.textContent = `玩家：${S.name || '无名小卒'}`;
     const target = dom.chapter.querySelector('#tPrepTarget');
     if (target) { const c1 = /[?&]debug(?:=|&|$)/.test(location.search) || hasCleared(S.name, 1);   // 商店、熟练度：通关第一章后开放（锦囊一直有）
       target.innerHTML = `${c1 && window.SHOP ? SHOP.entryMarkup() : ''}${c1 ? '<button type="button" id="tMastery">⚔ 武器熟练度</button>' : ''}<button type="button" id="tTipBag">🎴 锦囊</button>`; if (c1 && window.SHOP) SHOP.bind(target); const tm = target.querySelector('#tMastery'); if (tm) tm.onclick = () => window.MASTERY && MASTERY.open(); target.querySelector('#tTipBag').onclick = () => window.TIPBAG && TIPBAG.open(); }
