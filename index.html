@@ -73,7 +73,7 @@ body.wzb-pro #help{display:none}
 @media (pointer:fine){#bWeapon{position:fixed;right:calc(23px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:14px;z-index:7}}   /* 用户定：电脑上换武也放回右边（和手机同一位置），不进顶部那一行 */
 body.wzb-result #joy,body.wzb-result #bA,body.wzb-result #bR,body.wzb-result #bWeapon,body.wzb-result #bSkill,body.wzb-result #bCatapult{display:none!important}
 @media (pointer:coarse){#bSkill{width:60px!important;height:60px!important;border-radius:50%!important;padding:4px!important;font-size:11px!important;line-height:1.2;white-space:pre-line;right:calc(20px + env(safe-area-inset-right))!important}}   /* 技能按钮：和换武/翻滚一样的圆钮 */
-</style><link rel="preload" href="pack/fonts/result.woff2?v=3f355b3511" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=3f355b3511)format("woff2");font-display:swap}</style></head><body>
+</style><link rel="preload" href="pack/fonts/result.woff2?v=fa50c933b5" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=fa50c933b5)format("woff2");font-display:swap}</style></head><body>
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1a1020;color:#f1d59a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px system-ui,sans-serif;text-align:center;padding:24px">
 <strong id="bootText">正在加载…</strong><button id="bootRefresh" hidden onclick="location.reload()" style="font:16px system-ui,sans-serif;padding:12px;color:#ffe0a0;background:#583b28;border:1px solid #ba9158;border-radius:6px">网络较慢，点此刷新</button><small id="bootError" style="overflow-wrap:anywhere;max-width:90vw"></small></div>
 <script>
@@ -87,7 +87,7 @@ if(location.protocol==='https:'&&!/[?&]debug(?:=|&|$)/.test(location.search)&&'s
 })();
 // 自动更新：打开游戏、或从后台切回来时，查一下线上有没有新版本；有就在标题/整备页自动刷新（战斗中不打扰）
 (function(){
-var BUILD='958e0669f818',busy=false;
+var BUILD='1dc875386378',busy=false;
 if(location.protocol!=='https:'||/[?&]debug(?:=|&|$)/.test(location.search))return;
 function check(){
   if(busy)return;
@@ -9763,11 +9763,13 @@ function resultKey(e) {
       s.top = (L.inY - bh2 - Math.max(8, h * .022)) + 'px';   // 输入名字上方
       s.width = bw + 'px'; s.height = bh2 + 'px';
       s.fontSize = Math.max(12, Math.min(15, h * .032)) + 'px';
-      const sw = Math.round(bw * .6), gap = 8;
-      for (const [el, x] of [[dom.set, (w - bw) / 2 - gap - sw], [dom.help, (w + bw) / 2 + gap]]) {
-        if (!el) continue; const t = el.style;
-        t.left = x + 'px'; t.right = 'auto'; t.top = s.top; t.width = sw + 'px'; t.height = bh2 + 'px'; t.fontSize = s.fontSize; t.borderRadius = '9px';
-      }
+      // 设置 / 帮助：左下角（用户 12/11），压在角落操作提示上面
+      const sw = Math.round(Math.max(64, Math.min(96, w * .09))), gap = 8, bt = h - 28 - bh2;
+      [dom.set, dom.help].forEach((el, i) => {
+        if (!el) return; const t = el.style;
+        t.left = `calc(env(safe-area-inset-left, 0px) + ${14 + i * (sw + gap)}px)`; t.right = 'auto'; t.top = bt + 'px';
+        t.width = sw + 'px'; t.height = bh2 + 'px'; t.fontSize = s.fontSize; t.borderRadius = '9px';
+      });
     }
     if (dom.novice) {
       const s = dom.novice.style;

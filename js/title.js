@@ -662,11 +662,13 @@
       s.top = (L.inY - bh2 - Math.max(8, h * .022)) + 'px';   // 输入名字上方
       s.width = bw + 'px'; s.height = bh2 + 'px';
       s.fontSize = Math.max(12, Math.min(15, h * .032)) + 'px';
-      const sw = Math.round(bw * .6), gap = 8;
-      for (const [el, x] of [[dom.set, (w - bw) / 2 - gap - sw], [dom.help, (w + bw) / 2 + gap]]) {
-        if (!el) continue; const t = el.style;
-        t.left = x + 'px'; t.right = 'auto'; t.top = s.top; t.width = sw + 'px'; t.height = bh2 + 'px'; t.fontSize = s.fontSize; t.borderRadius = '9px';
-      }
+      // 设置 / 帮助：左下角（用户 12/11），压在角落操作提示上面
+      const sw = Math.round(Math.max(64, Math.min(96, w * .09))), gap = 8, bt = h - 28 - bh2;
+      [dom.set, dom.help].forEach((el, i) => {
+        if (!el) return; const t = el.style;
+        t.left = `calc(env(safe-area-inset-left, 0px) + ${14 + i * (sw + gap)}px)`; t.right = 'auto'; t.top = bt + 'px';
+        t.width = sw + 'px'; t.height = bh2 + 'px'; t.fontSize = s.fontSize; t.borderRadius = '9px';
+      });
     }
     if (dom.novice) {
       const s = dom.novice.style;
