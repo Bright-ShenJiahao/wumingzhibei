@@ -722,6 +722,7 @@ function update(dt) {
 
 // ---------- 绘制 ----------
 let SC = 3, OXs = 0;
+const NEWBG = /[?&]newbg(?:=|&|$)/.test(location.search) ? (() => { const L = s => { const i = new Image(); i.src = s; return i; }; return { far: L('art/bg/newv_far.webp'), gnd: L('art/bg/newv_gnd.webp') }; })() : null;
 function tileLayer(img, s, par, y) {
   if (!img.complete || !img.width) return;
   const tw = img.width * s, th = img.height * s, vw = viewW(), ox = cam.x * (1 - par);
@@ -837,6 +838,10 @@ function draw() {
       if (field) tileLayer(field, M.viewH / field.height, 1, 0);
       ctx.imageSmoothingEnabled = false;
     }
+  } else if (NEWBG) {   // 新美术试验：网址带 newbg 时，第一章用两层新背景（远景全景 + 平整地面，远景底部渐隐成烟融进地面）
+    ctx.imageSmoothingEnabled = true;
+    if (NEWBG.gnd.complete && NEWBG.gnd.width) tileLayer(NEWBG.gnd, 165 / NEWBG.gnd.height, 1, 140);
+    if (NEWBG.far.complete && NEWBG.far.width) tileLayer(NEWBG.far, 215 / NEWBG.far.height, .3, 0);
   } else {
     tileLayer(IMG.far, .577, .3, 0);
     tileLayer(IMG.gnd, .62, 1, my + 560 * ms);

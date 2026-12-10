@@ -63,7 +63,7 @@ body.wzb-pro #help{display:none}
 .x-back{min-height:34px!important}
 }
 #rot small{display:block;margin-top:10px;font-size:14px;font-weight:600;color:#c9b691;line-height:1.6}
-</style><link rel="preload" href="pack/fonts/result.woff2?v=1c6ffc23bd" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=1c6ffc23bd)format("woff2");font-display:swap}</style></head><body>
+</style><link rel="preload" href="pack/fonts/result.woff2?v=e2df057098" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=e2df057098)format("woff2");font-display:swap}</style></head><body>
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1a1020;color:#f1d59a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px system-ui,sans-serif;text-align:center;padding:24px">
 <strong id="bootText">正在加载…</strong><button id="bootRefresh" hidden onclick="location.reload()" style="font:16px system-ui,sans-serif;padding:12px;color:#ffe0a0;background:#583b28;border:1px solid #ba9158;border-radius:6px">网络较慢，点此刷新</button><small id="bootError" style="overflow-wrap:anywhere;max-width:90vw"></small></div>
 <script>
@@ -77,7 +77,7 @@ if(location.protocol==='https:'&&!/[?&]debug(?:=|&|$)/.test(location.search)&&'s
 })();
 // 自动更新：打开游戏、或从后台切回来时，查一下线上有没有新版本；有就在标题/整备页自动刷新（战斗中不打扰）
 (function(){
-var BUILD='869810634d4f',busy=false;
+var BUILD='e138f66f0fbb',busy=false;
 if(location.protocol!=='https:'||/[?&]debug(?:=|&|$)/.test(location.search))return;
 function check(){
   if(busy)return;
@@ -12983,6 +12983,7 @@ function update(dt) {
 
 // ---------- 绘制 ----------
 let SC = 3, OXs = 0;
+const NEWBG = /[?&]newbg(?:=|&|$)/.test(location.search) ? (() => { const L = s => { const i = new Image(); i.src = s; return i; }; return { far: L('pack/bg/newv_far.webp?v=2ecfadba69'), gnd: L('pack/bg/newv_gnd.webp?v=eaf56135c0') }; })() : null;
 function tileLayer(img, s, par, y) {
   if (!img.complete || !img.width) return;
   const tw = img.width * s, th = img.height * s, vw = viewW(), ox = cam.x * (1 - par);
@@ -13098,6 +13099,10 @@ function draw() {
       if (field) tileLayer(field, M.viewH / field.height, 1, 0);
       ctx.imageSmoothingEnabled = false;
     }
+  } else if (NEWBG) {   // 新美术试验：网址带 newbg 时，第一章用两层新背景（远景全景 + 平整地面，远景底部渐隐成烟融进地面）
+    ctx.imageSmoothingEnabled = true;
+    if (NEWBG.gnd.complete && NEWBG.gnd.width) tileLayer(NEWBG.gnd, 165 / NEWBG.gnd.height, 1, 140);
+    if (NEWBG.far.complete && NEWBG.far.width) tileLayer(NEWBG.far, 215 / NEWBG.far.height, .3, 0);
   } else {
     tileLayer(IMG.far, .577, .3, 0);
     tileLayer(IMG.gnd, .62, 1, my + 560 * ms);
