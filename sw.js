@@ -1,6 +1,6 @@
 // 模板由 build.py 注入首页指纹及预缓存地址；不要手改生成的 sw.js。
-const CACHE='wzb-6273308a55735f97';
-const PRECACHE=["/index.html", "/pack/title/ink_pc.webp?v=38462b4eba", "/pack/title/ink_phone.webp?v=8a66a9820b", "/pack/title/ink_title.webp?v=bd5a6659c2", "/pack/fonts/result.woff2?v=6f201d488a"];
+const CACHE='wzb-746949a517e115f5';
+const PRECACHE=["/index.html", "/pack/title/ink_pc.webp?v=38462b4eba", "/pack/title/ink_phone.webp?v=8a66a9820b", "/pack/title/ink_title.webp?v=bd5a6659c2", "/pack/fonts/result.woff2?v=f4a3e78be0"];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await cache.addAll(PRECACHE);

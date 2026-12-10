@@ -706,14 +706,7 @@
       body.wzb-ink #tNovice input, body.wzb-ink #tHintOff input { -webkit-appearance: none; appearance: none; margin: 0; flex: none;
         background: url(${K.check_off}) center/100% 100% no-repeat; border: 0; cursor: pointer; }
       body.wzb-ink #tNovice input:checked, body.wzb-ink #tHintOff input:checked { background-image: url(${K.check_on}); }
-      body.wzb-ink #tName { display: none !important; }
-      body.wzb-title #bMute { display: none !important; }
-      body.wzb-ink #tHelp, #tSet { position: fixed; z-index: 7; background: url(${K.btn_dark_s}) center/100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important;
-        box-shadow: none !important; color: #f3dc9a !important; text-shadow: 0 1px 2px rgba(0,0,0,.85) !important; padding: 0 !important; cursor: pointer;
-        font-family: "Songti SC","STSong","Noto Serif SC",serif !important; font-weight: 700 !important; letter-spacing: .2em; text-indent: .2em; animation: tInkUp 1.2s .6s ease-out both; }
-      #tSetPanel { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(20,14,8,.55); }
-      #tSetPanel b { color: #f3dc9a; font: 700 22px "Songti SC","STSong","Noto Serif SC",serif; letter-spacing: .4em; text-shadow: 0 1px 3px #000; }
-      #tSetPanel button { width: 200px; height: 46px; border: 0; background: url(${K.btn_dark}) center/100% 100% no-repeat; color: #f3dc9a; font: 700 17px "Songti SC","STSong","Noto Serif SC",serif; letter-spacing: .2em; text-shadow: 0 1px 2px #000; cursor: pointer; }
+      body.wzb-ink #tHelp { background: rgba(40,28,18,.72); border-color: #c9a24a; color: #f3dc9a; text-shadow: none; }
       body.wzb-ink #tTip { color: #8a2a1a; text-shadow: 0 1px 0 rgba(255,250,235,.6); }
       body.wzb-ink #tModeTip { background: rgba(40,28,18,.9); color: #f3dc9a; }
     `;
@@ -721,19 +714,7 @@
     document.body.classList.add('wzb-ink');
     dom.inkTitle = document.createElement('img'); dom.inkTitle.id = 'tInkTitle'; dom.inkTitle.alt = '三国 · 无名之辈'; dom.inkTitle.draggable = false;
     dom.inkTitle.src = ASSETS.ink.title; document.body.appendChild(dom.inkTitle);
-    dom.sub = mk('div', 'tSub', '序章 · 幻想三国录');
-    if (dom.hintOff) { dom.hintOff.remove(); dom.hintOff = null; }   // 用户：「关闭提醒」整个删除
-    dom.help.textContent = '帮助';
-    dom.set = mk('button', 'tSet', '设置'); dom.set.type = 'button';
-    dom.setPanel = mk('div', 'tSetPanel', '');
-    const sndRow = () => { const m = window.SFX && SFX.isMuted && SFX.isMuted(); return `<b>设置</b><button type="button" data-k="snd">声音：${m ? '关' : '开'}</button><button type="button" data-k="x">关闭</button>`; };
-    const openSet = () => { dom.setPanel.innerHTML = sndRow(); dom.setPanel.style.display = 'flex'; };
-    dom.set.addEventListener('click', e => { e.stopPropagation(); dom.setPanel.style.display === 'flex' ? (dom.setPanel.style.display = 'none') : openSet(); });
-    dom.setPanel.addEventListener('click', e => {
-      e.stopPropagation(); const k = e.target.dataset && e.target.dataset.k;
-      if (k === 'snd') { const b = document.getElementById('bMute'); if (b) b.click(); openSet(); }
-      else if (k === 'x' || e.target === dom.setPanel) dom.setPanel.style.display = 'none';
-    });   // 用户：原来的英文一行换成中文
+    dom.sub = mk('div', 'tSub', '序章 · 幻想三国录');   // 用户：原来的英文一行换成中文
     for (let i = 0; i < 46; i++) MOTES.push({ x: Math.random(), y: Math.random(), v: .004 + Math.random() * .012, r: .6 + Math.random() * 1.8, a: .12 + Math.random() * .25, p: Math.random() * 6.28 });
   }
 
@@ -742,7 +723,7 @@
     const w = L.w, h = L.h, portrait = inkPortrait();
     const inH = Math.max(36, Math.min(46, h * .085)), btnH = Math.max(40, Math.min(54, h * .1)), rowH = 26;
     const g1 = Math.max(16, h * .03), g2 = Math.max(8, h * .018);
-    const below = g1 + btnH + g2 + rowH + 18;
+    const below = g1 + inH + g2 + btnH + g2 + rowH;
     let cx, titleW, titleH, top;
     if (portrait) {
       titleW = Math.min(w * .5, 260, h * .34 * 984 / 1479); titleH = titleW * 1479 / 984;
@@ -757,7 +738,7 @@
     us.left = '0px'; us.width = (2 * cx) + 'px'; us.top = Math.round(top + titleH + 2) + 'px';
     us.fontSize = Math.round(Math.max(11, Math.min(15, h * .024))) + 'px';
     const colW = Math.max(200, Math.min(portrait ? w * .78 : w * .3, 320));
-    const nameTop = top + titleH + g1 + 14, btnTop = nameTop, rowTop = btnTop + btnH + g2 + 4;
+    const nameTop = top + titleH + g1 + 14, btnTop = nameTop + inH + g2, rowTop = btnTop + btnH + g2;
     let s = dom.name.style;
     s.left = (cx - colW / 2) + 'px'; s.top = nameTop + 'px'; s.width = colW + 'px'; s.height = inH + 'px';
     s.fontSize = Math.round(Math.max(14, Math.min(18, inH * .42))) + 'px';
@@ -771,18 +752,14 @@
     s.fontSize = Math.round(Math.max(13, Math.min(17, bh * .34))) + 'px'; s.padding = '0';
     // 困难模式 / 关闭提醒：按钮下面一行，左右并排
     const ck = Math.round(Math.max(16, Math.min(20, h * .036)));
-    const sh = Math.round(Math.max(28, Math.min(38, h * .065))), sw = Math.round(sh * 2.66), rowW = 104 + 2 * (sw + 8);
-    const rx = cx - rowW / 2;
-    for (const [el, x] of [[dom.set, rx + 112], [dom.help, rx + 120 + sw]]) {
-      const t = el.style; t.left = x + 'px'; t.right = 'auto'; t.top = (rowTop + (rowH - sh) / 2) + 'px'; t.width = sw + 'px'; t.height = sh + 'px';
-      t.fontSize = Math.round(Math.max(12, Math.min(16, sh * .42))) + 'px';
-    }
-    for (const [el, inp, x] of [[dom.novice, dom.noviceInput, rx]]) {
+    for (const [el, inp, x] of [[dom.novice, dom.noviceInput, cx - 118], [dom.hintOff, dom.hintOffInput, cx + 10]]) {
       const t = el.style; t.left = x + 'px'; t.right = ''; t.top = rowTop + 'px'; t.width = '108px'; t.height = rowH + 'px'; t.justifyContent = 'center';
       t.fontSize = Math.round(Math.max(12, Math.min(15, h * .028))) + 'px';
       if (inp) { inp.style.width = ck + 'px'; inp.style.height = ck + 'px'; }
     }
     L._narrow = false;
+    s = dom.help.style; const sz = Math.max(26, Math.min(34, h * .07));
+    s.width = sz + 'px'; s.height = sz + 'px'; s.left = '10px'; s.right = 'auto'; s.top = '8px'; s.fontSize = Math.round(sz * .5) + 'px';   // 右上角留给 B站 胶囊
     if (dom.tip) { dom.tip.style.left = cx + 'px'; dom.tip.style.top = (nameTop - 22) + 'px'; }
     L.inY = nameTop;
   }
@@ -950,9 +927,7 @@
   // ---------- 状态切换 ----------
   function setDomVisible(v) {
     const d = v ? '' : 'none';
-    for (const k of ['name', 'start', 'help', 'novice', 'board', 'hintOff', 'inkTitle', 'sub', 'set']) if (dom[k]) dom[k].style.display = d;
-    document.body.classList.toggle('wzb-ttl', !!v);
-    if (!v && dom.setPanel) dom.setPanel.style.display = 'none';
+    for (const k of ['name', 'start', 'help', 'novice', 'board', 'hintOff']) if (dom[k]) dom[k].style.display = d;
     if (!v && dom.modeTip) { dom.modeTip.style.opacity = '0'; }
     if (!v && dom.panel) { dom.panel.style.display = 'none'; helpOpen = false; }
   }
@@ -960,7 +935,7 @@
   let startPending = false;
   async function start() {
     if (S.mode !== 'title' || startPending) return;
-    const n = ((dom.name.value || '').trim() || (inkOn() ? (S.name || '无名小卒') : '')).slice(0, 8);
+    const n = (dom.name.value || '').trim().slice(0, 8);
     if (!n) {
       S.msg = '请输入名字'; S.msgT = 1.6;
       dom.tip.style.opacity = 1;
