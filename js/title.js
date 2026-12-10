@@ -27,6 +27,13 @@
   ]);
   const S = { mode: 'title', intro: 0, flash: 1, name: '', msg: '', msgT: 0, shake: 0, t: 0, chapterReturn: false };
   const L = {};                 // 布局（CSS 像素）
+  // 12/11 用户：首页整体换成三国终章的水墨版（旧的情侣看电视首页不要了）
+  const INK = { pc: null, phone: null };
+  const INK_PAPER = '#ecd9c0';
+  const inkOn = () => typeof ASSETS !== 'undefined' && !!ASSETS.ink;
+  const inkReady = im => !!(im && im.complete && im.naturalWidth);
+  const inkPortrait = () => (L.w || innerWidth) / (L.h || innerHeight) < .9;
+  const MOTES = [];
   let tvMask = null, maskCv = null, layerCv = null, layerX = null, bgHome = null, bgFar = null, bgMid = null, bgGnd = null, demoCv = null, dctx = null, dom = {}, built = false, helpOpen = false;
   let hardMode = false;
   let selectedChapter = 1, prepView = 'campaign', pointerDrag = null, suppressItemClick = false;
@@ -518,6 +525,7 @@
     dom.help = mk('button', 'tHelp', '?');
     dom.help.title = '操作说明'; dom.help.setAttribute('aria-label', '操作说明');
     dom.tip = mk('div', 'tTip', '请输入名字');
+    if (inkOn()) buildInk(mk);
     dom.panel = document.createElement('div'); dom.panel.id = 'tHelpPanel';
     dom.panel.innerHTML = `<h3>操作说明</h3>
       <div><b>电脑</b>：WASD / 方向键 移动 · J 攻击/长按蓄力（棍四连击，锤/石子三连击）· K 或空格 翻滚 · 1 / 2 / 3 换武器· R 重来</div>
@@ -666,6 +674,122 @@
       }
     }
     if (dom.tip) dom.tip.style.left = (w / 2) + 'px', dom.tip.style.top = (L.inY - 26) + 'px';
+    if (inkOn() && dom.inkTitle) layoutInk();
+  }
+
+
+  // ---------- 水墨首页（照搬三国终章：水墨长卷 + 大字「三国」+ 毛笔「无名之辈」+ 墨色按钮）----------
+  function buildInk(mk) {
+    const K = ASSETS.kit || {};
+    const st = document.createElement('style'); st.id = 'tInkStyle';
+    st.textContent = `
+      #tInkTitle { position: fixed; z-index: 6; pointer-events: none; opacity: 0; user-select: none; -webkit-user-drag: none;
+        filter: drop-shadow(0 2px 5px rgba(60,40,20,.18)); animation: tInkIn 1.5s .3s cubic-bezier(.2,.7,.2,1) forwards; }
+      @keyframes tInkIn { from { opacity: 0; transform: translateY(-16px) scale(1.05); } to { opacity: 1; transform: none; } }
+      @keyframes tInkUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      #tSub { position: fixed; z-index: 6; pointer-events: none; text-align: center; white-space: nowrap; color: #8a6a35;
+        font: 400 14px/1.6 "Songti SC","STSong","Noto Serif SC","SimSun",serif; letter-spacing: .42em; text-indent: .42em;
+        text-shadow: 0 1px 0 rgba(255,250,235,.6); opacity: 0; animation: tInkUp 1.2s .9s ease-out both; }
+      body.wzb-ink #tName, body.wzb-ink #tStart, body.wzb-ink #tNovice, body.wzb-ink #tHintOff, body.wzb-ink #tBoard { animation: tInkUp 1.2s .6s ease-out both; }
+      body.wzb-ink #tName { border: 10px solid transparent; border-image: url(${K.input}) 18 fill stretch; background: none; border-radius: 0;
+        color: #3a2410; font-family: "Songti SC","STSong","Noto Serif SC",serif; letter-spacing: .12em; box-shadow: none; }
+      body.wzb-ink #tName::placeholder { color: rgba(60,44,28,.5); }
+      body.wzb-ink #tName:focus { box-shadow: 0 0 0 2px rgba(201,151,31,.35); }
+      body.wzb-ink #tStart, body.wzb-ink #tBoard { background: url(${K.btn_dark}) center/100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important;
+        box-shadow: none !important; color: #f3dc9a !important; text-shadow: 0 1px 2px rgba(0,0,0,.85) !important;
+        font-family: "Songti SC","STSong","Noto Serif SC",serif !important; font-weight: 700 !important; letter-spacing: .34em; text-indent: .34em; padding: 0 !important; }
+      body.wzb-ink #tBoard { background-image: url(${K.btn_dark_s}) !important; letter-spacing: .2em; text-indent: .2em; }
+      body.wzb-ink #tStart:active, body.wzb-ink #tBoard:active { transform: translateY(2px); filter: brightness(.92); }
+      body.wzb-ink #tStart:disabled { filter: grayscale(.6) brightness(.85); }
+      body.wzb-ink #tNovice, body.wzb-ink #tHintOff { color: #3b2e1d; text-shadow: none; font-family: "Songti SC","STSong","Noto Serif SC",serif; font-weight: 700; }
+      body.wzb-ink #tHintOff { color: #5a4630; font-weight: 400; }
+      body.wzb-ink #tNovice input, body.wzb-ink #tHintOff input { -webkit-appearance: none; appearance: none; margin: 0; flex: none;
+        background: url(${K.check_off}) center/100% 100% no-repeat; border: 0; cursor: pointer; }
+      body.wzb-ink #tNovice input:checked, body.wzb-ink #tHintOff input:checked { background-image: url(${K.check_on}); }
+      body.wzb-ink #tHelp { background: rgba(40,28,18,.72); border-color: #c9a24a; color: #f3dc9a; text-shadow: none; }
+      body.wzb-ink #tTip { color: #8a2a1a; text-shadow: 0 1px 0 rgba(255,250,235,.6); }
+      body.wzb-ink #tModeTip { background: rgba(40,28,18,.9); color: #f3dc9a; }
+    `;
+    document.head.appendChild(st);
+    document.body.classList.add('wzb-ink');
+    dom.inkTitle = document.createElement('img'); dom.inkTitle.id = 'tInkTitle'; dom.inkTitle.alt = '三国 · 无名之辈'; dom.inkTitle.draggable = false;
+    dom.inkTitle.src = ASSETS.ink.title; document.body.appendChild(dom.inkTitle);
+    dom.sub = mk('div', 'tSub', '序章 · 幻想三国录');   // 用户：原来的英文一行换成中文
+    for (let i = 0; i < 46; i++) MOTES.push({ x: Math.random(), y: Math.random(), v: .004 + Math.random() * .012, r: .6 + Math.random() * 1.8, a: .12 + Math.random() * .25, p: Math.random() * 6.28 });
+  }
+
+  // 横屏：背景人物在左，标题和按钮在右侧留白里；竖屏：标题在下半屏居中
+  function layoutInk() {
+    const w = L.w, h = L.h, portrait = inkPortrait();
+    const inH = Math.max(36, Math.min(46, h * .085)), btnH = Math.max(40, Math.min(54, h * .1)), rowH = 26;
+    const g1 = Math.max(16, h * .03), g2 = Math.max(8, h * .018);
+    const below = g1 + inH + g2 + btnH + g2 + rowH;
+    let cx, titleW, titleH, top;
+    if (portrait) {
+      titleW = Math.min(w * .5, 260, h * .34 * 984 / 1479); titleH = titleW * 1479 / 984;
+      cx = w / 2; top = Math.max(h * .3, h - 18 - below - titleH);
+    } else {
+      titleH = Math.max(120, Math.min(h * .62, 760, h - below - 24)); titleW = titleH * 984 / 1479;
+      cx = w * .77; top = Math.max(6, (h - titleH - below) / 2);
+    }
+    const ts = dom.inkTitle.style;
+    ts.left = (cx - titleW / 2) + 'px'; ts.top = top + 'px'; ts.width = titleW + 'px'; ts.height = titleH + 'px';
+    const us = dom.sub.style;   // 中文副标题：贴在「无名之辈」下面
+    us.left = '0px'; us.width = (2 * cx) + 'px'; us.top = Math.round(top + titleH + 2) + 'px';
+    us.fontSize = Math.round(Math.max(11, Math.min(15, h * .024))) + 'px';
+    const colW = Math.max(200, Math.min(portrait ? w * .78 : w * .3, 320));
+    const nameTop = top + titleH + g1 + 14, btnTop = nameTop + inH + g2, rowTop = btnTop + btnH + g2;
+    let s = dom.name.style;
+    s.left = (cx - colW / 2) + 'px'; s.top = nameTop + 'px'; s.width = colW + 'px'; s.height = inH + 'px';
+    s.fontSize = Math.round(Math.max(14, Math.min(18, inH * .42))) + 'px';
+    // 一排两颗墨色按钮：开始游戏（宽）+ 英雄榜（窄），按原图比例 4.34:1 和 2.66:1
+    const gap = 8; let bh = btnH * 1.1, wS = bh * 4.34, wB = bh * 2.66;
+    const k = Math.min(1, colW / (wS + gap + wB)); bh *= k; wS = Math.round(wS * k); wB = Math.round(wB * k);
+    const rowL = cx - (wS + gap + wB) / 2, by = btnTop + (btnH - bh) / 2;
+    s = dom.start.style; s.left = rowL + 'px'; s.top = by + 'px'; s.width = wS + 'px'; s.height = Math.round(bh) + 'px';
+    s.fontSize = Math.round(Math.max(15, Math.min(22, bh * .4))) + 'px';
+    s = dom.board.style; s.left = (rowL + wS + gap) + 'px'; s.right = ''; s.top = by + 'px'; s.width = wB + 'px'; s.height = Math.round(bh) + 'px';
+    s.fontSize = Math.round(Math.max(13, Math.min(17, bh * .34))) + 'px'; s.padding = '0';
+    // 困难模式 / 关闭提醒：按钮下面一行，左右并排
+    const ck = Math.round(Math.max(16, Math.min(20, h * .036)));
+    for (const [el, inp, x] of [[dom.novice, dom.noviceInput, cx - 118], [dom.hintOff, dom.hintOffInput, cx + 10]]) {
+      const t = el.style; t.left = x + 'px'; t.right = ''; t.top = rowTop + 'px'; t.width = '108px'; t.height = rowH + 'px'; t.justifyContent = 'center';
+      t.fontSize = Math.round(Math.max(12, Math.min(15, h * .028))) + 'px';
+      if (inp) { inp.style.width = ck + 'px'; inp.style.height = ck + 'px'; }
+    }
+    L._narrow = false;
+    s = dom.help.style; const sz = Math.max(26, Math.min(34, h * .07));
+    s.width = sz + 'px'; s.height = sz + 'px'; s.left = '10px'; s.right = 'auto'; s.top = '8px'; s.fontSize = Math.round(sz * .5) + 'px';   // 右上角留给 B站 胶囊
+    if (dom.tip) { dom.tip.style.left = cx + 'px'; dom.tip.style.top = (nameTop - 22) + 'px'; }
+    L.inY = nameTop;
+  }
+
+  function drawInk(c, W, H) {
+    const portrait = inkPortrait(), img = portrait ? INK.phone : INK.pc;
+    c.fillStyle = INK_PAPER; c.fillRect(0, 0, W, H);
+    if (!inkReady(img)) return;
+    const t = S.t;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const breathe = 1 + .02 * (.5 - .5 * Math.cos(t * .32));        // 缓慢呼吸式推近
+    const s = Math.max(W / iw, H / ih) * breathe;
+    const dw = iw * s, dh = ih * s;
+    const ax = portrait ? .72 : .28, ay = portrait ? 0 : .5;
+    const dx = (W - dw) * ax - (portrait ? 0 : W * .07), dy = (H - dh) * ay;   // 横屏背景往左让一点，给标题留白
+    c.drawImage(img, dx, dy, dw, dh);
+    const gr = portrait ? c.createLinearGradient(0, H * .5, 0, H) : c.createLinearGradient(W * .5, 0, W, 0);   // 标题那一侧铺一层宣纸色
+    gr.addColorStop(0, 'rgba(236,217,192,0)'); gr.addColorStop(portrait ? .45 : .42, 'rgba(236,217,192,.55)'); gr.addColorStop(1, 'rgba(236,217,192,.82)');
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    for (const m of MOTES) {   // 空中慢慢飘的墨尘
+      const y = ((m.y - t * m.v) % 1 + 1) % 1, x = m.x + Math.sin(t * .4 + m.p) * .01;
+      c.globalAlpha = m.a; c.fillStyle = '#5a4630'; c.beginPath(); c.arc(x * W, y * H, m.r, 0, 6.29); c.fill();
+    }
+    c.globalAlpha = 1;
+    // 角落操作提示（深墨色）
+    const coarse = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+    if (coarse || portrait || H < 560) return;   // 手机上这行会压住勾选框，不画
+    c.font = '600 12px "PingFang SC",sans-serif'; c.fillStyle = 'rgba(60,44,28,.55)'; c.textAlign = portrait ? 'center' : 'right';
+    c.fillText(coarse ? '手机：左下摇杆移动 · 右下攻击/翻滚' : 'WASD 移动 · J 攻击 · K 翻滚 · 1/2/3 换武器', portrait ? W / 2 : W - 14, H - 10);
+    c.textAlign = 'left';
   }
 
   // ---------- 整屏绘制 ----------
@@ -777,6 +901,11 @@
       const e = p * p * (3 - 2 * p);
       const need = Math.max(W / L.tvW, H / L.tvH);
       zoom = 1 + e * (need - 1);
+    }
+    if (inkOn()) {
+      drawInk(ctx, W, H);
+      if (S.mode === 'intro') { ctx.fillStyle = `rgba(236,217,192,${Math.min(1, S.intro * 1.2)})`; ctx.fillRect(0, 0, W, H); }
+      return true;
     }
     ctx.save();
     if (zoom > 1) {
@@ -1222,7 +1351,8 @@
     build();
     setNoviceClass();
     document.body.classList.add('wzb-title');
-    bgHome = new Image(); bgHome.src = (typeof ASSETS !== 'undefined' && ASSETS.title) || BG.far;
+    if (inkOn()) { const ld = u => { const im = new Image(); im.src = u; return im; }; INK.pc = ld(ASSETS.ink.pc); INK.phone = ld(ASSETS.ink.phone); }
+    if (!inkOn()) bgHome = new Image(), bgHome.src = (typeof ASSETS !== 'undefined' && ASSETS.title) || BG.far;
     // 绿幕遮罩：整张图尺寸，绿幕处不透明
     tvMask = new Image();
     tvMask.onload = () => {
@@ -1232,7 +1362,7 @@
       maskCv.width = bw; maskCv.height = bh;
       maskCv.getContext('2d').drawImage(tvMask, bx, by, bw, bh, 0, 0, bw, bh);
     };
-    tvMask.src = (typeof ASSETS !== 'undefined' && ASSETS.tvMask) || '';   // 首页背景图
+    if (!inkOn()) tvMask.src = (typeof ASSETS !== 'undefined' && ASSETS.tvMask) || '';   // 首页背景图
     bgFar = new Image(); bgFar.src = BG.far;   // 电视里的演示仍用村景三层
     bgMid = new Image(); bgMid.src = BG.mid;
     bgGnd = new Image(); bgGnd.src = BG.gnd;
@@ -1251,7 +1381,7 @@
       S.t += dt;
       if (S.msgT > 0) { S.msgT -= dt; if (S.msgT <= 0 && dom.tip) dom.tip.style.opacity = 0; }
       if (S.mode === 'title' || S.mode === 'intro') {
-        demoStep(dt); demoRender();
+        if (!inkOn()) { demoStep(dt); demoRender(); }
         if (S.mode === 'intro') { S.intro += dt / 1.2; if (S.intro >= 1) finish(); }
       }
       requestAnimationFrame(tick);

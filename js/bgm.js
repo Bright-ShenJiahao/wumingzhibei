@@ -433,7 +433,7 @@
   function readState() {
     try {
       // 主界面、整军备战、校场页：放《灯下》（js/menu_music.js）
-      if (window.MENU_MUSIC && window.TITLE && TITLE.mode && ['title', 'chapter'].includes(TITLE.mode())) return 'menu';
+      if ((window.MENU_MUSIC || window.BGM_TITLE) && window.TITLE && TITLE.mode && ['title', 'chapter'].includes(TITLE.mode())) return 'menu';   // 有 BGM_TITLE（js/title_bgm.js 的录音曲）时，这里只负责让合成乐静音
       // 第二章素材加载中：直接进第二章行军鼓乐（此时 chapter2Run 还没建好，不能落到第一章曲子）
       if (window.CHAPTER_LOADING === 2) return 'warField';
       if (typeof won !== 'undefined' && won) return 'victory';
