@@ -1099,9 +1099,11 @@ function draw() {
   }
   // 左侧后退边界：镜头贴到边界时，屏幕左缘压暗并画一道红色虚线，一看就知道到头了
   if (arenaL != null && !result && cam.x <= arenaL + 2) {
-    const gw = Math.min(70, HW * .08), gr = ctx.createLinearGradient(0, 0, gw, 0);
+    // 修：画在真正的屏幕左缘（原来跟着 HUD 让开 iPhone 刘海，红线画在离边 ~50px 处，看着像只能走 90% 的屏幕）
+    ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const gw = Math.min(40, HW * .05), gr = ctx.createLinearGradient(0, 0, gw, 0);
     gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, gw, HH);
-    ctx.save(); ctx.strokeStyle = 'rgba(200,60,40,.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(3, HH * .45); ctx.lineTo(3, HH); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = 'rgba(200,60,40,.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(2, HH * .45); ctx.lineTo(2, HH); ctx.stroke(); ctx.restore();
   }
   if (window.SUPPLY && !result) SUPPLY.hud(14, 72);   // 跟着新的左上角 HUD 往上挪   // 补给效果倒计时
   drawCombo(HW);
