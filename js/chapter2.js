@@ -47,7 +47,7 @@
     units,
     routeChoiceAfter: 3,
     routes,
-    canEnter: () => unlocked || debugMode,
+    canEnter: () => debugMode || (unlocked && !!(window.TITLE && TITLE.hasCleared && TITLE.hasCleared(1))),   // 修：以前写死开放，玩过一次没通关也能选第二章；现在要先通关第一章
     canEnterBattle,
     canChooseRoute: () => (unlocked || debugMode) && completed.has(3) && selectedRoute === null,
     completeBattle: number => {

@@ -91,6 +91,7 @@ window.XIAOCHANG = (() => {
     if (window.TITLE) TITLE.skip();
     if (window.ROOM) ROOM.skip();
     reset();
+    msg = ''; msgT = 0; tutorialQueue = [];   // 修：别带上第一章开场台词和新手提示
     M.top = chapter === 2 ? 190 : 168;   // 第二章校场同样避开更低的栅栏
     if (chapter === 2 && window.ensureAssets) ensureAssets('chapter2', { label: '正在载入黄巾兵马' });
     active = true;

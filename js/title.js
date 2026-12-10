@@ -896,12 +896,12 @@
       c2.disabled = !canEnter2;
       c2.classList.toggle('selected', selectedChapter === 2);
       const state = dom.chapter.querySelector('#tChapter2State');
-      if (state) state.textContent = canEnter2 ? '选择后可整备出征' : '未开放';
+      if (state) state.textContent = canEnter2 ? '选择后可整备出征' : '通关第一章后开放';
     }
     const notice = dom.chapter.querySelector('#tChapterNotice');
     if (notice) {
       notice.style.display = canEnter2 ? 'none' : 'block';
-      notice.textContent = '第二章暂未开放；可在第一章挑战精英与BOSS，收集和重铸武器。';
+      notice.textContent = '通关第一章后开放第二章；可先在第一章挑战精英与BOSS，收集和重铸武器。';
     }
     const c1 = dom.chapter.querySelector('[data-chapter="1"]');
     if (c1) c1.classList.toggle('selected', selectedChapter === 1);

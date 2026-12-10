@@ -107,6 +107,7 @@ function prepareChapter2Run(showOpening, battle = 1) {
   const topTitle = document.querySelector('#top b');
   if (topTitle) topTitle.textContent = '无名之辈 · 第二章：黄巾决战';
   tutorialQueue = [];   // 操作 / 武器 / 蓄力提示只在第一章出现
+  msg = ''; msgT = 0;   // 修：reset() 会说第一章的「这……是我刚才玩的那个游戏？往右走」，第二章开场叠字
   hero.x = 60; hero.y = (M.top + M.bot) / 2; hero.f = 1; hero.hp = maxHeroHp();
   if (showOpening && window.CHAPTER2_INTRO) CHAPTER2_INTRO.start(() => startChapter2Battle(1));
   else startChapter2Battle(battle);
