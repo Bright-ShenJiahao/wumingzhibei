@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1020">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="无名之辈">
+<title>无名之辈·序章 幻想三国录</title><link rel="stylesheet" href="inl/c3.css"><link rel="preload" href="pack/fonts/result.woff2?v=03d87235b6" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"MaShanZheng";src:url(pack/fonts/result.woff2?v=03d87235b6)format("woff2");font-display:swap}</style></head><body>
+<div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1a1020;color:#f1d59a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:18px system-ui,sans-serif;text-align:center;padding:24px">
+<strong id="bootText">正在加载…</strong><button id="bootRefresh" hidden onclick="location.reload()" style="font:16px system-ui,sans-serif;padding:12px;color:#ffe0a0;background:#583b28;border:1px solid #ba9158;border-radius:6px">网络较慢，点此刷新</button><small id="bootError" style="overflow-wrap:anywhere;max-width:90vw"></small></div>
+<script>
+(function(){
+var ready=false,failed=false,timer=setTimeout(function(){if(!ready)document.getElementById('bootRefresh').hidden=false;},8000);
+function error(message){if(ready)return;failed=true;document.getElementById('bootText').textContent='加载出错';document.getElementById('bootRefresh').hidden=false;document.getElementById('bootError').textContent=String(message||'未知错误');}
+window.addEventListener('error',function(e){if(e.message)error(e.message);});
+window.addEventListener('unhandledrejection',function(e){error(e.reason&&e.reason.message||e.reason);});
+window.finishBoot=function(){if(failed)return;ready=true;clearTimeout(timer);var el=document.getElementById('bootSplash');if(el)el.remove();};
+/* B站包：不注册 service worker */
+})();
+// 自动更新：打开游戏、或从后台切回来时，查一下线上有没有新版本；有就在标题/整备页自动刷新（战斗中不打扰）
+</script>
+<canvas id="c"></canvas>
+<div id="rot">📱↻<br>请把手机横过来玩
+  <small>并关闭「竖屏锁定」，打开自动旋转</small></div>
+<div id="top"><b style="font-size:13px;color:#fff;text-shadow:0 1px 3px #000">无名之辈·序章 幻想三国录 · 黄巾流寇</b></div>
+<div id="wp"><button data-w="staff" type="button" aria-label="棍" title="棍"><img data-weapon-icon="w_staff" alt="棍"></button><button data-w="hammer" type="button" aria-label="锤子" title="锤子"><img data-weapon-icon="w_hammer" alt="锤子"></button><button data-w="stone" type="button" aria-label="石子" title="石子"><img data-weapon-icon="w_stone" alt="石子"></button><button id="bWeapon" type="button" aria-label="切换武器" title="切换到下一把已装备武器">换武</button><i class="wpbrk"></i><button id="bMute" type="button" aria-label="静音" title="静音">🔊</button></div>
+<div id="joy"><div id="base"><div id="knob"></div></div></div>
+<button class="big" id="bR">翻滚</button><button class="big" id="bCatapult" type="button">投石车</button><button class="big" id="bA">攻击</button><button class="big" id="bSkill" type="button">万箭齐发</button>
+<div id="help">电脑：WASD/方向键移动 · J 攻击/长按蓄力 · K/空格 翻滚 · U 召唤 · I 法器（待开放） · 1/2/3 换武器 · R 重来</div>
+<script>/* 仅试玩用：?mock 时在右上角画假的 B站 胶囊，并用内存里的假接口代替 B站 SDK（真包里没有这段） */
+if(/[?&]mock/.test(location.search)){(function(){const st={},rk={1:[],2:[],3:[]};window.toy={isSupport:async()=>false,setContainerMode:async()=>{},getUserProfile:async()=>({nickname:'试玩玩家'}),setCloudStorage:async o=>{Object.assign(st,o)},getCloudStorage:async ks=>{const r={};(ks||Object.keys(st)).forEach(k=>{if(k in st)r[k]=st[k]});return r},submitScore:async({board=1,score})=>{const b=rk[board];const me=b.find(x=>x.nickname==='试玩玩家');if(me)me.score=Math.max(me.score,score);else b.push({nickname:'试玩玩家',score,avatar:''});b.sort((a,c)=>c.score-a.score);b.forEach((x,i)=>x.rank=i+1);return{score}},getRankList:async({board=1}={})=>rk[board],getRankInfo:async({board=1}={})=>({total:rk[board].length,list:rk[board]}),getMyRank:async({board=1}={})=>{const m=rk[board].find(x=>x.nickname==='试玩玩家');return m?{ranked:true,rank:m.rank,score:m.score}:{ranked:false,rank:0,score:0}}};
+addEventListener('DOMContentLoaded',()=>{const c=document.createElement('div');c.style.cssText='position:fixed;top:10px;right:max(12px,env(safe-area-inset-right));width:88px;height:32px;border-radius:16px;background:rgba(30,30,30,.45);border:1px solid rgba(255,255,255,.35);z-index:99999;display:flex;align-items:center;justify-content:space-around;color:#fff;font:18px sans-serif;pointer-events:none';c.innerHTML='<span>↗</span><span style="opacity:.5">|</span><span>✕</span>';document.body.append(c);});})();}
+</script>
+<script>/* B站玩具：Toy SDK */window.BILI=(function(){let P=null;return{toy(){if(window.toy)return Promise.resolve(window.toy);if(!P)P=new Promise((ok,no)=>{const s=document.createElement('script');s.src='//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';s.onload=()=>window.toy?ok(window.toy):no(new Error('B站接口没加载'));s.onerror=()=>{P=null;no(new Error('B站接口没加载'));};document.head.append(s);});return P;}};})();</script>
+<script>/* B站包没有后端：/api/ 请求直接失败（游戏里都有 catch） */(function(){const f=window.fetch;window.fetch=function(u,o){return typeof u==='string'&&/^\/api\//.test(u)?Promise.reject(new Error('B站包无后端')):f.apply(this,arguments);};})();</script>
+<style>#cloudPin{display:none!important}</style>
+<script>/* B站昵称自动当玩家名：第一次点屏幕时读取（平台要用户手势并弹确认框）；读不到就保留手动输入 */(function(){let done=false;function fill(n){let t=0;const iv=setInterval(()=>{const el=document.querySelector('#tName');if(el){el.value=String(n).slice(0,8);el.readOnly=true;el.style.opacity='.7';el.title='已用B站昵称';clearInterval(iv);}else if(++t>60)clearInterval(iv);},200);}function go(){if(done)return;done=true;BILI.toy().then(t=>t.getUserProfile()).then(p=>{if(p&&p.nickname)fill(p.nickname);}).catch(()=>{done=false;});}['pointerdown','touchstart','click'].forEach(e=>document.addEventListener(e,go,{once:false,passive:true}));})();</script>
+<script>/* B站 App：自动切横屏 + 沉浸全屏 */BILI.toy().then(async t=>{if(await t.isSupport('setContainerMode'))t.setContainerMode({orientation:'landscape',immersive:true});}).catch(()=>{});</script>
+<script src="inl/s1.js"></script><script>const BG={"mid": "pack/bg/village_mid.webp?v=c7f95c39dc", "far": "pack/bg/village_far.jpg?v=8bf2e73db0", "gnd": "pack/bg/village_ground.jpg?v=175d5be6fc"};</script><script src="inl/s2.js"></script></body></html>

@@ -1,0 +1,71 @@
+
+html,body{margin:0;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#1a1020;font-family:system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 修：iPhone 横屏会自动放大文字（B站整备页字太大） */
+canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh}
+#top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;padding:8px calc(10px + env(safe-area-inset-left));align-items:center;flex-wrap:wrap;z-index:2;pointer-events:none}
+button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid rgba(255,255,255,.55);background:rgba(20,14,30,.35);color:#fff;text-shadow:0 1px 2px #000;border-radius:7px;padding:4px 8px;touch-action:none}
+button.on{background:rgba(255,216,110,.85);color:#2a2234;text-shadow:none;border-color:#ffd86e}
+#wp{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));display:flex;gap:5px;z-index:3;align-items:center}
+#wp button[data-w]{width:48px;height:48px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#wp button[data-w] img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#wp button[data-w] img[data-weapon-icon="w_bow"]{width:32px;height:34px;object-fit:contain}
+#wp button[data-w] img[data-weapon-icon="w_halberd"]{width:38px;height:32px;object-fit:contain}
+#bWeapon{width:42px;height:42px;padding:0;border-radius:50%;font-size:22px;line-height:1;color:#f3d37b;border-color:rgba(224,184,99,.8);background:rgba(54,38,24,.76)}
+#bWeapon:active{background:rgba(130,91,43,.92);transform:rotate(30deg)}
+#bMute{min-width:40px;height:42px;padding:0 7px}
+#joy{position:fixed;left:0;bottom:0;width:50%;height:70%;z-index:1;touch-action:none}
+#base{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35)}
+#knob{position:absolute;left:25px;top:25px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.4)}
+.big{position:fixed;z-index:3;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.5);color:#fff;text-shadow:0 1px 3px #000}
+.big:active{background:rgba(255,255,255,.3)}
+/* 透明按钮，贴近右下角 */
+#bA{right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:72px;height:72px;background:rgba(210,60,48,.28);border-color:rgba(255,160,150,.7)}
+#bA:active{background:rgba(210,60,48,.5)}
+#bA::after{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(from -90deg,var(--charge-color,#ffe08a) 0deg var(--charge-angle,0deg),rgba(255,224,138,.12) var(--charge-angle,0deg) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#bA.charging::after{opacity:1;filter:drop-shadow(0 0 4px rgba(255,210,100,.8))}
+#bA.charged::after{animation:charge-pulse .65s ease-in-out infinite alternate}
+@keyframes charge-pulse{to{filter:drop-shadow(0 0 9px #8de5ff)}}
+#bR{right:calc(96px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:13px}
+#bSkill{display:none;white-space:pre-line;line-height:1.15;right:calc(18px + env(safe-area-inset-right));bottom:calc(98px + env(safe-area-inset-bottom));width:96px;height:44px;border-radius:18px;font-size:12px;background:rgba(174,126,45,.82);border-color:rgba(255,226,151,.85)}
+body.wzb-summon #bSkill{display:flex}
+#bCatapult{display:none;position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:96px;height:42px;border-radius:16px;z-index:6;
+  background:rgba(96,60,26,.92);border:2px solid #c9971f;color:#f3d37b;font:700 14px "PingFang SC",sans-serif}
+body.wzb-catapult #bCatapult{display:block}
+body.wzb-summon #bSkill:disabled{filter:saturate(.6)}
+#help{position:fixed;left:10px;bottom:8px;font-size:12px;color:#ddd;text-shadow:0 1px 2px #000;z-index:2;pointer-events:none}
+body.wzb-rogue #top,body.wzb-rogue #wp,body.wzb-rogue #joy,body.wzb-rogue .big,body.wzb-rogue #help{display:none}
+body.wzb-rogue #bSkill,body.wzb-rogue #bCatapult{display:none!important}
+@media (max-width:600px){#wp{gap:3px}#wp button[data-w]{width:42px;height:44px}#wp button[data-w] img{width:36px;height:36px}#bWeapon{width:38px;height:38px}#bMute{min-width:36px;height:38px}}
+@media (pointer:coarse){
+  #wp{gap:6px} #wp button[data-w]{width:52px;height:52px;min-width:52px;padding:6px}
+  #bWeapon{position:fixed;right:calc(23px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:54px;height:54px;z-index:7;font-size:14px;background:radial-gradient(circle at 30% 25%,#79613bcc,#352719e8);box-shadow:0 2px 5px #21160d88}
+  #bSkill{right:calc(2px + env(safe-area-inset-right));bottom:calc(164px + env(safe-area-inset-bottom))}
+  #bCatapult{right:calc(2px + env(safe-area-inset-right));bottom:calc(216px + env(safe-area-inset-bottom))}
+  body.wzb-catapult:not(.wzb-summon) #bCatapult{bottom:calc(164px + env(safe-area-inset-bottom))}
+  #bWeapon:active{transform:translateY(1px);background:#8a653b}
+  #wp button.weapon-pending{outline:2px dashed #e4c779;outline-offset:1px}
+  #bA,#bR,#bSkill,#bCatapult,#bWeapon{touch-action:none;-webkit-user-select:none}
+}
+body.wzb-pro #help{display:none}
+#rot{display:none;position:fixed;inset:0;z-index:2147483000;background:#1a1020;color:#ffd86e;font-size:20px;font-weight:800;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.8;padding:0 24px}
+@media (pointer:coarse){#help{display:none}}
+@media (pointer:coarse) and (orientation:portrait){#rot{display:flex}}
+@media (pointer:coarse){
+#cloudRetry,#cloudPin{min-width:34px!important;min-height:32px!important}
+#tHelp{min-width:34px!important;min-height:34px!important}
+.shopBuy{min-height:34px!important;padding:0 10px!important}.shopPrice{white-space:nowrap}
+.outfitChip{min-width:40px!important;min-height:34px!important;font-size:11px!important;white-space:nowrap}
+.outfitConfirm,.outfitCancel{min-height:36px!important;padding:0 14px!important}
+#masteryPanel .mx{min-height:34px!important;padding:2px 14px!important}
+.x-back{min-height:34px!important}
+}
+#rot small{display:block;margin-top:10px;font-size:14px;font-weight:600;color:#c9b691;line-height:1.6}
+#top b{display:none}   /* 战斗中不再显示标题文字 */
+/* 用户定：右上角留给 B站 的分享/关闭胶囊，什么都不放 → 武器格缩小、放到顶部正中（计时牌上面），声音/暂停跟在同一行 */
+#wp{left:0!important;right:0!important;margin:0 auto;width:max-content;top:calc(4px + env(safe-area-inset-top))!important;gap:4px!important;flex-wrap:nowrap}
+#wp .wpbrk{display:none}
+#wp button[data-w]{width:36px!important;height:36px!important;min-width:36px!important;padding:3px!important}
+#wp button[data-w] img{width:28px!important;height:28px!important}
+#bMute,#bPause{height:36px!important;min-width:36px!important;width:36px!important;padding:0!important}
+@media (pointer:fine){#bWeapon{position:fixed;right:calc(23px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:14px;z-index:7}}   /* 用户定：电脑上换武也放回右边（和手机同一位置），不进顶部那一行 */
+body.wzb-result #joy,body.wzb-result #bA,body.wzb-result #bR,body.wzb-result #bWeapon,body.wzb-result #bSkill,body.wzb-result #bCatapult{display:none!important}
+@media (pointer:coarse){#bSkill{width:60px!important;height:60px!important;border-radius:50%!important;padding:4px!important;font-size:11px!important;line-height:1.2;white-space:pre-line;right:calc(20px + env(safe-area-inset-right))!important}}   /* 技能按钮：和换武/翻滚一样的圆钮 */
