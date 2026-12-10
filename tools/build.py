@@ -190,6 +190,7 @@ assets['chapter2'] = {
 }
 assets['chapter2']['zj'] = {os.path.basename(f)[3:-5]: uri(f) for f in sorted(glob.glob(P('art', 'ui', 'zj_*.webp')))}
 assets['xiaochang'] = uri(P('art', 'bg', 'xiaochang.webp'))
+assets['newbg'] = {'far': uri(P('art', 'bg', 'newv_far.webp')), 'gnd': uri(P('art', 'bg', 'newv_gnd.webp'))}   # 新美术试验（网址带 newbg）
 assets['chapter2Intro'] = uri(P('art', 'bg', 'chapter2_intro.webp'))
 # js/ 里的模块（按文件名排序）先于 game.js 载入，供 game.js 调用
 import glob
