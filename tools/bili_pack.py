@@ -24,7 +24,9 @@ for p in json.load(open(os.path.join(ROOT, 'tools', 'bili_patches.json'), encodi
         sys.exit('补丁对不上（源码变了）：' + p['old'][:60])
     s2 = s2.replace(p['old'], p['new'])
 SDK = ("<script>/* B站玩具：Toy SDK */window.BILI=(function(){let P=null;return{toy(){if(window.toy)return Promise.resolve(window.toy);if(!P)P=new Promise((ok,no)=>{const s=document.createElement('script');s.src='//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';s.onload=()=>window.toy?ok(window.toy):no(new Error('B站接口没加载'));s.onerror=()=>{P=null;no(new Error('B站接口没加载'));};document.head.append(s);});return P;}};})();</script>\n"
+       "<script>/* B站包没有后端：/api/ 请求直接失败（游戏里都有 catch） */(function(){const f=window.fetch;window.fetch=function(u,o){return typeof u==='string'&&/^\\/api\\//.test(u)?Promise.reject(new Error('B站包无后端')):f.apply(this,arguments);};})();</script>\n"
        "<style>#cloudPin{display:none!important}</style>\n"
+       "<script>/* B站昵称自动当玩家名：第一次点屏幕时读取（平台要用户手势并弹确认框）；读不到就保留手动输入 */(function(){let done=false;function fill(n){let t=0;const iv=setInterval(()=>{const el=document.querySelector('#tName');if(el){el.value=String(n).slice(0,8);el.readOnly=true;el.style.opacity='.7';el.title='已用B站昵称';clearInterval(iv);}else if(++t>60)clearInterval(iv);},200);}function go(){if(done)return;done=true;BILI.toy().then(t=>t.getUserProfile()).then(p=>{if(p&&p.nickname)fill(p.nickname);}).catch(()=>{done=false;});}['pointerdown','touchstart','click'].forEach(e=>document.addEventListener(e,go,{once:false,passive:true}));})();</script>\n"
        "<script>/* B站 App：自动切横屏 + 沉浸全屏 */BILI.toy().then(async t=>{if(await t.isSupport('setContainerMode'))t.setContainerMode({orientation:'landscape',immersive:true});}).catch(()=>{});</script>\n")
 # 外壳：从后往前替换，位置不乱
 rep = sorted([(s2m, '<script src="inl/s2.js"></script>'), (s1m, SDK + '<script src="inl/s1.js"></script>'), (cssm, None)], key=lambda x: -x[0].start())
@@ -33,6 +35,9 @@ for m, new in rep:
         h = h[:m.start()] + '<link rel="stylesheet" href="inl/c3.css">' + h[m.end():]
     else:
         h = h[:m.start()] + new + h[m.end():]
+# 路径：B站玩具挂在 /toy/<slug>/ 下，不能用 / 开头的绝对路径
+h = h.replace('<link rel="manifest" href="/manifest.webmanifest">', '')
+h = h.replace('href="/assets/', 'href="assets/')
 # 关 service worker（含「自动更新检查」）
 h2 = re.sub(r"if\(location\.protocol==='https:'&&!/\[\?&\]debug.*?serviceWorker' in navigator\)\{.*?\}\n", "/* B站包：不注册 service worker */\n", h, count=1, flags=re.S)
 h = h2
