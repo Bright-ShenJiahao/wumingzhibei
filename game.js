@@ -1062,17 +1062,16 @@ function draw() {
   const SA = safeArea();
   ctx.setTransform(DPR, 0, 0, DPR, SA.l * DPR, 0); Boss.hud(W / DPR - SA.l - SA.r); if (window.ZJ) ZJ.hud(W / DPR - SA.l - SA.r); if (window.CH2OPEN) CH2OPEN.hud(W / DPR - SA.l - SA.r, H / DPR);
   ctx.setTransform(DPR, 0, 0, DPR, SA.l * DPR, 0); const HW = W / DPR - SA.l - SA.r, HH = H / DPR;
-  const bw = Math.min(260, HW * .4);
-  ctx.fillStyle = 'rgba(20,14,30,.7)'; ctx.fillRect(14, 64, bw + 6, 18);
-  ctx.fillStyle = '#d23c30'; ctx.fillRect(17, 67, bw * Math.max(0, Math.min(maxHeroHp(), hero.hp)) / maxHeroHp(), 12);
-  // 血条旁边显示玩家名字（标题页输入的）
+  // 左上角：名字在上、血条在下（原来标题文字占左上、血条在下面一行、名字挂在血条右边，手机上很乱）
+  const bw = Math.min(220, HW * .3);
   const pnm = (window.TITLE && TITLE.playerName && TITLE.playerName()) || '';
-  if (pnm) {
-    ctx.font = 'bold 14px "PingFang SC","Noto Sans CJK SC",sans-serif';
-    const nw = ctx.measureText(pnm).width;
-    ctx.fillStyle = 'rgba(20,14,30,.7)'; ctx.fillRect(14 + bw + 6, 64, nw + 14, 18);
-    ctx.fillStyle = '#ffd86e'; ctx.fillText(pnm, 14 + bw + 13, 78);
-  }
+  ctx.save();
+  ctx.font = 'bold 13px "PingFang SC","Noto Sans CJK SC",sans-serif'; ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,30,.85)'; ctx.fillStyle = '#ffd86e';
+  if (pnm) { ctx.strokeText(pnm, 16, 24); ctx.fillText(pnm, 16, 24); }
+  ctx.fillStyle = 'rgba(20,14,30,.72)'; ctx.fillRect(14, 30, bw + 6, 14);
+  ctx.fillStyle = '#d23c30'; ctx.fillRect(17, 33, bw * Math.max(0, Math.min(maxHeroHp(), hero.hp)) / maxHeroHp(), 8);
+  ctx.restore();
   // 用时：顶部正中的小牌子（原来那一行"击倒/武器/用时"已去掉）
   if (!(window.XIAOCHANG && XIAOCHANG.active())) {
     const tstr = fmtTime(runT);
@@ -1088,7 +1087,12 @@ function draw() {
     ctx.fillText(tstr, HW / 2, by2 + 14);
     ctx.restore();
   }
-  if (lockR < Infinity) { const n = zs.filter(z => !z.dead).length; ctx.fillStyle = 'rgba(200,40,30,.85)'; ctx.fillRect(14, 110, 200, 22); ctx.fillStyle = '#fff'; ctx.fillText(`本区域剩余敌人：${n}`, 20, 126); }
+  if (lockR < Infinity) {   // 剩余敌人：血条下一行小字（原来是压在场景上的红色大横条）
+    const n = zs.filter(z => !z.dead).length;
+    ctx.save(); ctx.font = 'bold 12px "PingFang SC","Noto Sans CJK SC",sans-serif'; ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,14,30,.85)'; ctx.fillStyle = '#ff9c8a';
+    ctx.strokeText(`剩余敌人 ${n}`, 16, 62); ctx.fillText(`剩余敌人 ${n}`, 16, 62); ctx.restore();
+  }
   if (!over && lockR === Infinity && gateI > 0 && gateI < M.gates.length && Math.floor(performance.now() / 500) % 2 === 0) {
     ctx.save(); ctx.font = 'bold 46px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#34231b'; ctx.fillStyle = '#ffd23f';
     ctx.strokeText('GO →', HW - 28, HH / 2); ctx.fillText('GO →', HW - 28, HH / 2); ctx.restore();
@@ -1099,7 +1103,7 @@ function draw() {
     gr.addColorStop(0, 'rgba(10,6,4,.6)'); gr.addColorStop(1, 'rgba(10,6,4,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, gw, HH);
     ctx.save(); ctx.strokeStyle = 'rgba(200,60,40,.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(3, HH * .45); ctx.lineTo(3, HH); ctx.stroke(); ctx.restore();
   }
-  if (window.SUPPLY && !result) SUPPLY.hud(14, 140);   // 补给效果倒计时
+  if (window.SUPPLY && !result) SUPPLY.hud(14, 72);   // 跟着新的左上角 HUD 往上挪   // 补给效果倒计时
   drawCombo(HW);
   if (msgT > 0) {
     const lines = String(msg).split('|'); ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
@@ -1107,6 +1111,7 @@ function draw() {
     ctx.fillStyle = 'rgba(20,14,30,.78)'; ctx.fillRect(HW / 2 - tw / 2 - 12, by, tw + 24, bh);
     ctx.fillStyle = '#ffd86e'; lines.forEach((line, i) => ctx.fillText(line, HW / 2, by + 22 + i * 23)); ctx.textAlign = 'left';
   }
+  document.body.classList.toggle('wzb-result', !!result);   // 结算时收起摇杆和按钮
   drawResult(HW, HH);
   if (chapter2Run && chapter2Run.mode === 'choice') drawChapter2Choice(HW, HH);
   if (window.CHAPTER2_INTRO && CHAPTER2_INTRO.active()) CHAPTER2_INTRO.draw();
@@ -1231,16 +1236,18 @@ async function doShare() {
 }
 // 结算板上的按钮：手机上只能点这里（没有 R 键），电脑上点按钮或按 R 都行
 document.addEventListener('pointerdown', e => {
+  // 修：结算/选路按钮是在「让开刘海」的坐标里画的（整体右移 safeArea.l），点击也要扣掉，否则 iPhone 横屏点 A 会触发旁边的 B
+  const ex = e.clientX - safeArea().l, ey = e.clientY;
   if (result && gameT >= result.born && !result.countSkip && gameT - result.born < 2.6) result.countSkip = true;   // 结算数字还在滚：点一下直接跳到最终值
   if (chapter2Run && chapter2Run.mode === 'choice') {
-    for (const b of uiBtns) if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
+    for (const b of uiBtns) if (ex >= b.x && ex <= b.x + b.w && ey >= b.y && ey <= b.y + b.h) {
       e.preventDefault(); e.stopPropagation(); chooseChapter2Route(b.act); return;
     }
     return;
   }
   if (!result || gameT < result.born) return;
   for (const b of uiBtns) {
-    if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
+    if (ex >= b.x && ex <= b.x + b.w && ey >= b.y && ey <= b.y + b.h) {
       e.preventDefault(); e.stopPropagation();
       resultAct(b.act);
       return;

@@ -39,14 +39,14 @@ function drawResult(HW, HH) {
   const F = '"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
 
   // 背景压暗 + 四角暗角
-  ctx.fillStyle = 'rgba(8,5,10,.74)'; ctx.fillRect(0, 0, HW, HH);
+  ctx.fillStyle = 'rgba(8,5,10,.74)'; ctx.fillRect(-200, 0, HW + 400, HH);   // 修：两侧刘海安全区也压暗
   const vg = ctx.createRadialGradient(HW / 2, HH / 2, Math.min(HW, HH) * .22, HW / 2, HH / 2, Math.max(HW, HH) * .72);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.66)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, HW, HH);
+  ctx.fillStyle = vg; ctx.fillRect(-200, 0, HW + 400, HH);
   drawCoinRain(HW, HH, raw);
 
   // 卷轴：按屏幕适配，从中间向左右展开
-  const sw0 = Math.min(HW * .90, HH * 1.62) * .75, sh0 = sw0 / 1.66;   // 缩到 3/4，仍然居中
+  const sw0 = Math.min(HW * .90, HH * 1.62) * (HH < 520 ? .9 : .75), sh0 = sw0 / 1.66;   // 缩到 3/4，仍然居中；手机矮屏放大到 .9（3/4 太挤，字和印章、人物叠在一起）
   const p = eOut(Math.min(1, Math.max(0, (raw - .05) / .40)));
   const sw = Math.max(40, sw0 * p), sx = (HW - sw) / 2, sy = Math.round((HH - sh0) / 2);
   const sh = sh0, sc = sh / 561;
@@ -71,8 +71,8 @@ function drawResult(HW, HH) {
   const frName = result.win ? (chapter2Run ? { n: 'zhang_jiao', f: 'defeat' } : { n: 'guanhai', f: 'kneel' }) : { n: 'hero', f: 'down' };   // 第二章通关画倒地的张角
   const fr = CH[frName.n] && CH[frName.n][frName.f];
   if (fr && fr.img.complete) {
-    const k = frName.n === 'zhang_jiao' ? Math.min(1, sh * .2 / fr.h) : Math.max(1, Math.min(Math.round(sh * .14 / fr.h), Math.max(1, Math.floor(pw * .15 / fr.w))));   // 张角原图细，按比例缩小
-    const dx = px0 + pw * .13, dy = sy + sh * .27;   // 用户截图：人挡住了复活按钮 → 缩小并挪到左上空白处
+    const k = frName.n === 'zhang_jiao' ? Math.min(1, sh * .2 / fr.h) : Math.min(sh * .2 / fr.h, pw * .37 / fr.w);   // 按整张图（含长戟）限宽：长戟不能伸到「通关」二字   // 张角原图细，按比例缩小
+    const dx = px0 + pw * .02 + fr.ax * k, dy = sy + sh * .27;   // 图的左边贴纸面左缘   // 用户截图：人挡住了复活按钮 → 缩小并挪到左上空白处
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = fade * .95;
     ctx.drawImage(fr.img, Math.round(dx - fr.ax * k), Math.round(dy - fr.ay * k), fr.w * k, fr.h * k);
     ctx.restore();
@@ -125,8 +125,8 @@ function drawResult(HW, HH) {
     if (!stampPlayed) { stampPlayed = true; sfx('stamp', HW / 2); shake = .12; }
     const sc2 = .6 + .4 * eBack(q);
     const img = IMG[result.win ? 'ui_seal_square' : 'ui_seal_round'];
-    const side = sh * (result.win ? .24 : .22) * sc2;
-    const cx2 = px0 + pw * .89, cy2 = sy + sh * .245;
+    const side = sh * (result.win ? .20 : .19) * sc2;
+    const cx2 = px0 + pw * .90, cy2 = sy + sh * .215;   // 缩小上移：别压到「评分」数字
     ctx.save();
     ctx.globalAlpha = Math.min(1, q * 1.6);
     if (img && img.complete) ctx.drawImage(img, cx2 - side / 2, cy2 - side / 2, side, side);

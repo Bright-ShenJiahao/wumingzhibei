@@ -110,7 +110,7 @@
     document.body.classList.remove('wzb-catapult');
     const b = document.getElementById('bSkill');
     if (b && bing) {
-      b.textContent = skillCd > 0 ? `${SKILL_NAME[bing]} · ${Math.ceil(skillCd)}s` : SKILL_NAME[bing];
+      b.textContent = skillCd > 0 ? `${SKILL_NAME[bing]}\n${Math.ceil(skillCd)}s` : SKILL_NAME[bing];
       b.disabled = skillCd > 0; b.style.opacity = b.disabled ? '.52' : '1';
     }
   }
