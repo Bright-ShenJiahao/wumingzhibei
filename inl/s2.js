@@ -6555,15 +6555,16 @@ let blessFx = []; // 方士施法成功的黄圈
   #tChapter #tPrepHeader h2{font-size:16px!important}
   #tChapter #tPrepMain{display:contents!important}
   #tChapter #tPrepSlotsLeft{grid-area:slots;display:flex!important;flex-direction:column!important;gap:3px!important;width:auto!important;min-width:0!important;align-self:start}
-  #tChapter #tPrepSlotsLeft .tPrepSlot{min-height:0!important;height:auto!important;padding:2px 5px!important;display:grid!important;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center}
+  #tChapter #tPrepSlotsLeft .tPrepSlot{min-height:0!important;height:auto!important;padding:1px 5px!important;display:grid!important;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:5px;align-items:center}
   #tChapter #tPrepSlotsLeft .tPrepIcon{grid-row:1/3;width:24px!important;height:24px!important}#tChapter #tPrepSlotsLeft .tPrepIcon img{max-width:22px!important;max-height:22px!important}
   #tChapter #tPrepSlotsLeft .tPrepName{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:static!important}
   #tChapter #tPrepSlotsLeft .aSlotActions{position:static!important;display:flex!important;flex-direction:row!important;gap:4px!important;margin:0!important}
   #tChapter #tPrepSlotsLeft .aSlotActions button{min-height:21px!important;height:21px!important;padding:0 7px!important;font-size:11px!important;width:auto!important}
-  #tChapter #tPrepPreview{grid-area:prev;width:auto!important;height:46px!important;min-height:0!important;padding:0!important;overflow:hidden}
-  #tChapter #tPrepPreview *{max-height:44px}
+  #tChapter #tPrepPreview{grid-area:prev;width:auto!important;height:64px!important;display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;min-height:0!important;padding:0!important;overflow:hidden}
+  #tChapter #tPrepPreview canvas{position:absolute!important;left:50%!important;top:auto!important;bottom:-30%!important;transform:translateX(-50%)!important;flex:none!important;max-height:none!important;min-height:0!important;height:190%!important;width:auto!important;aspect-ratio:1/1;max-width:none!important}   /* 预览画布是很宽的横条：按高度铺满、左右裁掉，人物才会变大 */
+  #tChapter #tPrepPreview small{display:none!important}   /* 用户定：人物下面的「点击预览攻击」删掉 */
   #tChapter #tPrepSlotsRight{grid-area:side;display:flex!important;flex-direction:column!important;gap:3px!important;width:auto!important;min-width:0!important;align-self:start}
-  #tChapter #tPrepSlotsRight .outfitSlot{min-height:0!important;height:24px!important;padding:2px 8px!important;display:flex!important;align-items:center}
+  #tChapter #tPrepSlotsRight .outfitSlot{min-height:0!important;height:21px!important;padding:2px 8px!important;display:flex!important;align-items:center}
   #tChapter #tPrepSlotsRight .outfitCopy{display:flex!important;flex-direction:row!important;align-items:baseline;gap:8px}
   #tChapter #tPrepSlotsRight .outfitCopy{font-size:13px!important;line-height:1!important}
   #tChapter #tPrepSlotsRight .outfitName{font-size:9px!important}
