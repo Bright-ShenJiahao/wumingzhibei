@@ -8,7 +8,8 @@
 // 三首 16 小节的循环（村庄 90 BPM / 战斗 120 BPM / Boss 140 BPM），按小节循环、接缝处不断音；
 // 切换时新旧两首同时跑 1.5 秒交叉淡入淡出。另有胜利、失败两段一次性短乐句。
 // 不改 game.js：每 0.3 秒读一次 game.js 里的全局变量（won / over / zs / lockR）判断该放哪首。
-// 静音跟随 js/sfx.js 的 SFX.isMuted()。
+// 音乐开关单独存 wzb-music-off（首页「设置」里分开开关音乐/音效；战斗里的喇叭两个一起关）。
+const musicOff = () => { try { return localStorage.getItem('wzb-music-off') === '1'; } catch (e) { return false; } };
 (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -526,7 +527,7 @@
     resumeAudio();
     const st = readState();
     if (st !== state) applyState(st);
-    const m = !!(window.SFX && typeof SFX.isMuted === 'function' && SFX.isMuted());
+    const m = musicOff();
     const quiet = !!(window.CHAPTER2_INTRO && CHAPTER2_INTRO.active());
     if (m !== muted || quiet !== dialogueQuiet) { muted = m; dialogueQuiet = quiet; applyVolume(); }
   }
@@ -546,7 +547,7 @@
       const hs = ac.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 2400; hs.gain.value = 4.5;
       out.connect(hs).connect(comp).connect(ac.destination);
       if (ac.state === 'suspended') ac.resume();
-      muted = !!(window.SFX && typeof SFX.isMuted === 'function' && SFX.isMuted());
+      muted = musicOff();
       out.gain.linearRampToValueAtTime(muted ? .0001 : OUT_LEVEL, ac.currentTime + 1.2);
       state = null;
       applyState(readState());

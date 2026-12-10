@@ -266,7 +266,16 @@
         color: #fff; font-size: 15px; font-weight: 700; text-shadow: 0 1px 2px #000; cursor: pointer;
       }
       #tHelp:active { background: rgba(255,255,255,.25); }
-      #tBoard {
+      body.wzb-title #bMute, #tNovice { display: none !important; }
+      #tSet, #tHelp.tHelpBtn { position: fixed; z-index: 6; }
+      #tSetPanel { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.5); }
+      #tSetPanel .box { background: rgba(20,14,30,.95); border: 1.5px solid #c9971f; border-radius: 12px; padding: 14px 18px 16px; width: min(280px, 86vw); display: flex; flex-direction: column; gap: 8px; }
+      #tSetPanel h3 { margin: 0 0 4px; color: #ffd86e; text-align: center; letter-spacing: .3em; font-size: 17px; }
+      #tSetPanel button { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 14px; border-radius: 9px; border: 1px solid #7a5c38; background: #2b2133; color: #f2e6c9; font-size: 15px; font-weight: 700; cursor: pointer; }
+      #tSetPanel button i { font-style: normal; min-width: 40px; text-align: center; padding: 3px 0; border-radius: 6px; background: #4a3b2a; color: #c9b68a; }
+      #tSetPanel button i.on { background: #c9971f; color: #1a1208; }
+      #tSetPanel button.x { justify-content: center; margin-top: 4px; border-color: #c9971f; color: #ffd86e; }
+      #tBoard, #tSet, #tHelp {
         background: rgba(20,14,30,.62); border: 1.5px solid #c9971f; border-radius: 9px;
         color: #ffd86e; font-size: 14px; font-weight: 800; letter-spacing: .08em;
         text-shadow: 0 1px 3px #000; cursor: pointer; padding: 6px 14px;
@@ -287,7 +296,7 @@
         position: fixed; z-index: 9; left: 50%; top: 50%; transform: translate(-50%,-50%);
         background: rgba(18,12,26,.94); border: 2px solid #c9971f; border-radius: 14px; padding: 18px 22px;
         color: #f2e6c9; font: 600 14px/1.9 "PingFang SC","Noto Sans CJK SC",sans-serif;
-        box-shadow: 0 12px 40px rgba(0,0,0,.6); display: none; max-width: 86vw; text-align: left;
+        box-shadow: 0 12px 40px rgba(0,0,0,.6); display: none; max-width: 86vw; text-align: left; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
       }
       #tHelpPanel b { color: #ffd86e; }
       #tHelpPanel h3 { margin: 0 0 8px; font-size: 16px; color: #ffd86e; text-align: center; }
@@ -517,15 +526,40 @@
       dom.hintOff.addEventListener('click', () => showModeTip('勾选后不再显示手机全屏提示', dom.hintOff));
     }
     dom.help = mk('button', 'tHelp', '?');
-    dom.help.title = '操作说明'; dom.help.setAttribute('aria-label', '操作说明');
+    dom.help.title = '帮助'; dom.help.setAttribute('aria-label', '帮助'); dom.help.textContent = '帮助';
+    // 设置：音乐 / 音效 / 困难模式（困难模式从首页挪进来）
+    dom.set = mk('button', 'tSet', '设置'); dom.set.type = 'button';
+    dom.setPanel = document.createElement('div'); dom.setPanel.id = 'tSetPanel'; document.body.appendChild(dom.setPanel);
+    const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+    const renderSet = () => {
+      const sfxOff = !!(window.SFX && SFX.isMuted && SFX.isMuted()), musOff = LS('wzb-music-off') === '1', hard = !!(dom.noviceInput && dom.noviceInput.checked);
+      const row = (k, name, on) => `<button type="button" data-k="${k}"><span>${name}</span><i class="${on ? 'on' : ''}">${on ? '开' : '关'}</i></button>`;
+      dom.setPanel.innerHTML = `<div class="box"><h3>设置</h3>${row('mus', '音乐', !musOff)}${row('sfx', '音效', !sfxOff)}${row('hard', '困难模式', hard)}<button type="button" class="x" data-k="x">关闭</button></div>`;
+    };
+    dom.set.addEventListener('click', e => { e.stopPropagation(); renderSet(); dom.setPanel.style.display = 'flex'; });
+    dom.setPanel.addEventListener('click', e => {
+      e.stopPropagation(); const b = e.target.closest && e.target.closest('[data-k]'), k = b && b.dataset.k;
+      if (k === 'mus') LS('wzb-music-off', LS('wzb-music-off') === '1' ? '0' : '1');
+      else if (k === 'sfx') { const m = document.getElementById('bMute'); if (m) m.dataset.only = '1', m.click(), delete m.dataset.only; }
+      else if (k === 'hard' && dom.noviceInput) { dom.noviceInput.checked = !dom.noviceInput.checked; dom.noviceInput.dispatchEvent(new Event('change', { bubbles: true })); }
+      else if (k === 'x' || e.target === dom.setPanel) { dom.setPanel.style.display = 'none'; return; }
+      renderSet();
+    });
+    // 战斗里的喇叭：音乐和音效一起开关
+    { const m = document.getElementById('bMute'); if (m) m.addEventListener('click', () => { if (!m.dataset.only) setTimeout(() => LS('wzb-music-off', window.SFX && SFX.isMuted() ? '1' : '0'), 0); }); }
     dom.tip = mk('div', 'tTip', '请输入名字');
     dom.panel = document.createElement('div'); dom.panel.id = 'tHelpPanel';
-    dom.panel.innerHTML = `<h3>操作说明</h3>
+    dom.panel.innerHTML = `<h3>帮助</h3>
       <div><b>电脑</b>：WASD / 方向键 移动 · J 攻击/长按蓄力（棍四连击，锤/石子三连击）· K 或空格 翻滚 · 1 / 2 / 3 换武器· R 重来</div>
       <div><b>手机</b>：左下摇杆移动 · 右下「攻击」短按出招、长按蓄力；棍四连击，锤/石子三连击 · 「翻滚」闪避 · 右上换武器</div>
       <div><b>武器</b>：棍攻击范围大、四连击；锤重击可打断；石子可远程攻击。</div>
       <div><b>蓄力</b>：按住攻击 0.4 秒开始蓄力，最多 2 秒；受击会打断，松开释放。</div>
-      <div style="margin-top:6px;color:#c9b68a">打中敌人才能接着连招；被打中会打断连招。草垛和推车可以打坏。</div>`;
+      <div style="margin-top:6px;color:#c9b68a">打中敌人才能接着连招；被打中会打断连招。草垛和推车可以打坏。</div>
+      <h3 style="margin-top:10px">怎么玩</h3>
+      <div>· 先去<b>校场演武</b>熟悉武器，还能刷到好装备。</div>
+      <div>· <b>第一章</b>打通后才会开放<b>第二章</b>。</div>
+      <div>· 出征前在<b>整军备战</b>换武器和装备。</div>
+      <div>· 哪把武器用得多，哪把的<b>熟练度</b>就越高。</div>`;
     document.body.appendChild(dom.panel);
     dom.flash = mk('div', 'tFlash', '');
     dom.chapter = mk('div', 'tChapter', '');
@@ -628,6 +662,11 @@
       s.top = (L.inY - bh2 - Math.max(8, h * .022)) + 'px';   // 输入名字上方
       s.width = bw + 'px'; s.height = bh2 + 'px';
       s.fontSize = Math.max(12, Math.min(15, h * .032)) + 'px';
+      const sw = Math.round(bw * .6), gap = 8;
+      for (const [el, x] of [[dom.set, (w - bw) / 2 - gap - sw], [dom.help, (w + bw) / 2 + gap]]) {
+        if (!el) continue; const t = el.style;
+        t.left = x + 'px'; t.right = 'auto'; t.top = s.top; t.width = sw + 'px'; t.height = bh2 + 'px'; t.fontSize = s.fontSize; t.borderRadius = '9px';
+      }
     }
     if (dom.novice) {
       const s = dom.novice.style;
@@ -647,13 +686,6 @@
         s.top = (L.inY + L.inH + 8) + 'px';
         s.justifyContent = 'center';
       }
-    }
-    if (dom.help) {
-      const s = dom.help.style;
-      const sz = Math.max(26, Math.min(34, h * .07));
-      s.width = sz + 'px'; s.height = sz + 'px';
-      s.right = (10 + sz + 8) + 'px'; s.top = '8px';
-      s.fontSize = Math.round(sz * .5) + 'px';
     }
     if (dom.hintOff) {
       const s = dom.hintOff.style;
@@ -799,7 +831,8 @@
   // ---------- 状态切换 ----------
   function setDomVisible(v) {
     const d = v ? '' : 'none';
-    for (const k of ['name', 'start', 'help', 'novice', 'board', 'hintOff']) if (dom[k]) dom[k].style.display = d;
+    for (const k of ['name', 'start', 'help', 'novice', 'board', 'hintOff', 'set']) if (dom[k]) dom[k].style.display = d;
+    if (!v && dom.setPanel) dom.setPanel.style.display = 'none';
     if (!v && dom.modeTip) { dom.modeTip.style.opacity = '0'; }
     if (!v && dom.panel) { dom.panel.style.display = 'none'; helpOpen = false; }
   }
