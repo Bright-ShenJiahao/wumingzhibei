@@ -1,4 +1,60 @@
-<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>/* 竖着拿手机也能直接玩：整页转 90°（用户 12/11：不要「请横过来」提示页）。
+   转了以后，所有读尺寸/坐标的接口都换成「横屏世界」里的值，游戏代码不用改。 */
+(function(){
+  if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))return;
+  var R=false,W=0,H=0,P=Window.prototype,
+      iw=Object.getOwnPropertyDescriptor(P,'innerWidth')||Object.getOwnPropertyDescriptor(window,'innerWidth'),
+      ih=Object.getOwnPropertyDescriptor(P,'innerHeight')||Object.getOwnPropertyDescriptor(window,'innerHeight'),
+      vv=window.visualViewport, VP=vv&&Object.getPrototypeOf(vv),
+      vw=VP&&Object.getOwnPropertyDescriptor(VP,'width'), vh=VP&&Object.getOwnPropertyDescriptor(VP,'height'),
+      gbr=Element.prototype.getBoundingClientRect, efp=Document.prototype.elementFromPoint, mm=window.matchMedia.bind(window);
+  var rw=function(){return iw.get.call(window)}, rh=function(){return ih.get.call(window)};
+  Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return R?rh():rw()}});
+  Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return R?rw():rh()}});
+  if(vv&&vw&&vh){Object.defineProperty(vv,'width',{configurable:true,get:function(){return R?vh.get.call(vv):vw.get.call(vv)}});
+    Object.defineProperty(vv,'height',{configurable:true,get:function(){return R?vw.get.call(vv):vh.get.call(vv)}});}
+  // 屏幕坐标 (sx,sy) → 游戏坐标 (sy, W-sx)
+  Element.prototype.getBoundingClientRect=function(){var r=gbr.call(this);if(!R)return r;return new DOMRect(r.top,W-r.right,r.height,r.width);};
+  Document.prototype.elementFromPoint=function(x,y){return R?efp.call(this,W-y,x):efp.call(this,x,y);};
+  var sw=function(q){return q.replace(/width/g,'\u0001').replace(/height/g,'width').replace(/\u0001/g,'height').replace(/portrait/g,'\u0002').replace(/landscape/g,'portrait').replace(/\u0002/g,'landscape');};
+  window.matchMedia=function(q){return mm(R?sw(q):q);};
+  var fix=function(o){if(!o||o.__r)return;var x=o.clientX,y=o.clientY;
+    try{Object.defineProperty(o,'clientX',{configurable:true,value:y});Object.defineProperty(o,'clientY',{configurable:true,value:W-x});
+        Object.defineProperty(o,'pageX',{configurable:true,value:y});Object.defineProperty(o,'pageY',{configurable:true,value:W-x});o.__r=1;}catch(e){}};
+  var onEv=function(e){if(!R)return;if(e.touches){for(var l of [e.touches,e.changedTouches,e.targetTouches])if(l)for(var i=0;i<l.length;i++)fix(l[i]);}else fix(e);};
+  ['pointerdown','pointermove','pointerup','pointercancel','click','mousedown','mousemove','mouseup','touchstart','touchmove','touchend','touchcancel','contextmenu','dblclick'].forEach(function(t){window.addEventListener(t,onEv,{capture:true,passive:true});});
+  // 媒体查询：转过来时，把所有规则里的宽/高、横/竖对调（就地改，转回来再还原；新加的样式表也会处理）
+  var orig=new WeakMap();
+  var walk=function(rs){for(var r of rs){if(r.media&&r.cssRules){var o=orig.get(r);if(o===undefined){o=r.media.mediaText;orig.set(r,o);}
+        var t=R?sw(o):o;if(r.media.mediaText!==t)try{r.media.mediaText=t}catch(e){} walk(r.cssRules);}else if(r.cssRules&&!r.style)walk(r.cssRules);
+      else if(r.style){var u=orig.get(r);if(u===undefined){u=/[\d.](d|s|l)?v[wh]\b/.test(r.style.cssText)?r.style.cssText:null;orig.set(r,u);}
+        if(u){var v=R?su(u):u;if(r.style.cssText!==v)r.style.cssText=v;}}}};
+  var su=function(t){return t.replace(/([\d.])((?:d|s|l)?)v([wh])\b/g,function(m,a,b,c){return a+b+'v'+(c==='w'?'h':'w');});};
+  var build=function(){for(var s of document.styleSheets){var rs;try{rs=s.cssRules}catch(e){continue}walk(rs);}};
+  var css={};
+  var st=document.createElement('style');
+  st.textContent='html.wzbRot,html.wzbRot body{overflow:hidden!important}html.wzbRot body{position:fixed!important;left:0;top:0;margin:0;transform-origin:0 0;width:var(--rw)!important;height:var(--rh)!important;transform:translateX(var(--rh)) rotate(90deg)}#rot{display:none!important}';
+  var apply=function(){
+    var w=rw(),h=rh(),want=h>w;
+    if(want===R&&(!want||W===w))return;
+    R=want;W=w;H=h;var d=document.documentElement;
+    d.classList.toggle('wzbRot',R);d.style.setProperty('--rw',h+'px');d.style.setProperty('--rh',w+'px');
+    build();
+    window.dispatchEvent(new Event('resize'));
+    if(window.visualViewport)try{visualViewport.dispatchEvent(new Event('resize'))}catch(e){}
+  };
+  document.head.appendChild(st);
+  var bt;new MutationObserver(function(){clearTimeout(bt);bt=setTimeout(build,0);}).observe(document.head,{childList:true});
+  document.addEventListener('DOMContentLoaded',function(){new MutationObserver(function(m){if(m.some(function(x){return Array.prototype.some.call(x.addedNodes,function(n){return n.tagName==='STYLE'||n.tagName==='LINK'})})){clearTimeout(bt);bt=setTimeout(build,0);}}).observe(document.body,{childList:true});});
+  document.addEventListener('DOMContentLoaded',build);
+  window.addEventListener('load',function(){if(R)build();});
+  var t0;var later=function(){clearTimeout(t0);t0=setTimeout(apply,120);};
+  (P.addEventListener?window:window).addEventListener('orientationchange',later);
+  vv&&vv.addEventListener('resize',function(){var w=rw(),h=rh();if((h>w)!==R||(R&&w!==W))later();});
+  window.addEventListener('resize',function(e){var w=rw(),h=rh();if((h>w)!==R||(R&&w!==W))later();},true);
+  apply();
+})();</script>
+
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1a1020">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="无名之辈">
