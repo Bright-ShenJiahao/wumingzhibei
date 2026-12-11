@@ -928,7 +928,7 @@ window.XINMO = (() => {
     const old = document.getElementById('xmCard'); if (old) old.remove();
     const { me, mm, bad } = verify();
     const el = document.createElement('div'); el.id = 'xmCard';
-    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#1d1410ee;border:1px solid #8a5ab0;border-radius:8px;padding:10px 14px;color:#ecdcbc;font:13px/1.5 sans-serif;pointer-events:auto;min-width:min(330px,88vw);max-height:90vh;overflow:auto';
+    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#1d1410ee;border:1px solid #8a5ab0;border-radius:8px;padding:10px 14px;color:#ecdcbc;font:13px/1.5 sans-serif;pointer-events:auto;min-width:min(330px,88%);max-height:90%;overflow:auto';
     const tr = (r, i) => `<tr><td style="color:#a89070">${r[0]}</td><td style="text-align:center">${r[1]}</td><td style="text-align:center;color:#e2c4ff">${mm[i][1]}</td><td>${r[1] === mm[i][1] ? '<span style="color:#7fd07f">✓</span>' : '<span style="color:#e0533a">✗</span>'}</td></tr>`;
     const res = bad.length ? `<div style="text-align:center;color:#f0b060">发现 ${bad.length} 项不一致（${bad.join('、')}），已按你的属性重新复刻</div>` : `<div style="text-align:center;color:#7fd07f">核对完成：${me.length} 项全部一致 ✓</div>`;
     el.innerHTML = `<div style="text-align:center;color:#e2c4ff;font-weight:700;margin-bottom:4px">心魔 · 1:1 复刻核对</div><table style="width:100%;border-collapse:collapse"><tr style="color:#cdb68b"><th></th><th>你</th><th>心魔</th><th></th></tr>${me.map(tr).join('')}</table>${res}<div style="text-align:center;color:#9b8a6c;font-size:11px;margin-top:4px">点一下关闭 · 3 秒后开打</div>`;
@@ -1027,7 +1027,7 @@ window.XINMO = (() => {
   // 开发者面板「心魔记忆」：列出每把武器它学到的东西
   function memory() {
     const d = data(), el = document.getElementById('xmMem') || document.createElement('div'); el.id = 'xmMem';
-    el.style.cssText = 'position:fixed;left:8px;top:8px;bottom:8px;width:min(520px,92vw);overflow:auto;z-index:10040;background:#1d140ef4;border:1px solid #8a5ab0;border-radius:8px;padding:10px;font:12px/1.6 sans-serif;color:#ecdcbc';
+    el.style.cssText = 'position:fixed;left:8px;top:8px;bottom:8px;width:min(520px,92%);overflow:auto;z-index:10040;background:#1d140ef4;border:1px solid #8a5ab0;border-radius:8px;padding:10px;font:12px/1.6 sans-serif;color:#ecdcbc';
     const pct = v => Math.round(v * 100) + '%', NAMES = { staff: '棍', hammer: '锤', stone: '石子', halberd: '长戟', blade: '大刀', bow: '汉弓' };
     let h = `<div style="display:flex;justify-content:space-between"><b style="color:#e2c4ff;font-size:15px">心魔记忆（${name()}）</b><span><button data-clr>清空记忆</button> <button data-x>关闭</button></span></div>`;
     h += `<p>挑战 ${d.tries} 次 · 你赢 ${d.wins} 次 · 反应 ${(80 - Math.min(10, d.wins) * 2)} 毫秒</p>`;
